@@ -20,7 +20,7 @@ If the teammate asks you to read silently, follow that instruction and keep the 
 
 ## Step 1 — Request or inspect Batch 1
 
-Use the bootstrap order in [handoff.md](handoff.md). When you have direct repo access, inspect the files yourself. Otherwise name the exact paths to send and wait for the batch. For the current README-only starting point, the root inventory and branch status come first.
+Use the bootstrap order in [handoff.md](handoff.md). When you have direct repo access, inspect the files yourself. Otherwise name the exact paths to send and wait for the batch. Start with the current branch status and repository inventory. Then inspect the entry point for the task being resumed.
 
 ## Step 2 — Confirm the first batch
 

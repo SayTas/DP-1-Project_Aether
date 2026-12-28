@@ -1,5 +1,16 @@
 # Aether — Handoff
 
+## Current checkpoint — 2026-12-28
+
+- **Command UI.** The HTML, CSS, and JavaScript prototype is in `frontend/prototype/`. The command input and glass controls were checked manually in Helium using the preview URL. The four UI files were committed as `161e1e8` and pushed to `origin/main`.
+- **Shared Python setup.** `feature/2-python-environment` defines Python 3.12, uses `uv` to lock dependencies, and adds Python-version and SQLite FTS5 smoke tests. The branch handoff reports two passing tests on Ubuntu. Native Windows verification is pending.
+- **Desktop integration.** PySide6 is the intended desktop toolkit. The next UI experiment is to load the existing web prototype in a small PySide6 window and verify the glass rendering and controls there.
+- **Next checkpoint.** Test the environment branch on native Windows as part of the team’s review of Issue #2. Record the setup command and the smoke-test results in this handoff.
+
+---
+
+## Earlier checkpoints
+
 Last updated 26 November 2026. This checkpoint records the initial documentation commit b548e14 on docs/setup.
 
 ## §1 Current Focus

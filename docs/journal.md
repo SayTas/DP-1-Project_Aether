@@ -52,3 +52,11 @@ The planned post-commit hook should append one stub per new hash and preserve ea
 - **Files:** (fill in)
 - **Verified:** (fill in)
 - **Commit:** `32b2867`
+
+## 2026-12-28 — Polish Aether command UI and liquid glass controls
+
+- **Issue:** Polish the Command prototype and make the glass controls respond consistently across its main surfaces.
+- **Solution:** Updated the Command UI and added a dedicated liquid-glass script. The glass settings control blur, tint, refraction and dispersion.
+- **Files:** `frontend/prototype/command.html`, `frontend/prototype/composer-effects.css`, `frontend/prototype/composer-effects.js`, `frontend/prototype/liquid-glass.js`.
+- **Verified:** Manually checked the command input and glass controls in Helium via the preview URL. Native PySide6 rendering is pending.
+- **Commit:** `161e1e8`, pushed to `origin/main`.

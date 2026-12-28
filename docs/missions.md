@@ -19,6 +19,16 @@ Each mission can record status, owner, blocker, verification, and commit hash wh
 
 **Verification** — Confirm docs/setup, seven expected doc/ paths, working-tree status and the actual commit after review.
 
+## Mission — Command UI and desktop integration
+
+**Status** — Browser prototype verified. Desktop integration planned.
+
+- [x] Verify the Command prototype in Helium via the preview URL and push the UI baseline as `161e1e8`.
+- [ ] Test the existing Command page inside a PySide6 desktop window. Check typing, wallpaper selection and glass controls.
+- [ ] Design the movable Aether icon, typed command field, progress state and animated result card.
+- [ ] Connect the result card to verified outputs. For spreadsheet tasks, plan a compact preview with Open in Excel, Save workbook and Save as routine actions.
+- [ ] Offer routine review after a completed, reusable workflow. Let the user choose which inputs to supply again next time.
+
 ## Mission — First Windows workflow
 
 **Status** — Planned. **Owners** — Confirm with the team.
