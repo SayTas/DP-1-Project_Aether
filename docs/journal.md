@@ -52,3 +52,11 @@ The planned post-commit hook should append one stub per new hash and preserve ea
 - **Files:** (fill in)
 - **Verified:** (fill in)
 - **Commit:** `32b2867`
+
+## 2026-12-25 — chore: initialize Python development environment (#2)
+
+- **Issue:** Establish a reproducible shared Python development environment.
+- **Solution:** Initialized the uv-managed Python project, restricted the supported Python version to 3.12.x, generated the initial lockfile and configured Git exclusions.
+- **Files:** `.gitignore`, `.python-version`, `pyproject.toml`, `uv.lock`.
+- **Verified:** Initial environment successfully created on Kali Linux and subsequently reproduced on Ubuntu using `uv sync --locked`. Project Python 3.12.16 verified. System Python remained unchanged. Native Windows verification pending.
+- **Commit:** `77e0774`

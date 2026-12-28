@@ -52,3 +52,38 @@ The desktop cases were informed by the public [Windows-Use releases](https://git
 - [ ] Resolve pending journal stubs using the commit diff and test evidence.
 - [ ] Consider archiving the journal at roughly 500 lines and the decision log at roughly 200 entries. Keep older records searchable.
 - [ ] Check generated boot size once the boot tooling exists. Use the thresholds in [voice.md](voice.md).
+
+## Mission — Shared Python development environment
+
+**Status** — In progress. **Owner** — Ayman (Member 1 — Search & Retrieval).
+
+**Issue** — [GitHub #2](https://github.com/SayTas/DP-1-Project_Aether/issues/2).
+
+**Branch** — `feature/2-python-environment`.
+
+**Goal** — Establish a reproducible Python development environment using uv and Python 3.12 across Linux and Windows.
+
+- [x] Create the Python project configuration.
+- [x] Configure Python version requirements.
+- [x] Configure Git exclusions.
+- [x] Generate the dependency lockfile.
+- [x] Commit and push the initial environment configuration.
+- [x] Reproduce the environment on a second Linux machine.
+- [x] Add pytest as a development dependency.
+- [x] Verify Python 3.12 through an automated smoke test.
+- [x] Verify SQLite FTS5 availability through an automated smoke test.
+- [x] Verify the environment using locked dependencies.
+- [x] Draft the development setup guide.
+- [x] Update the root README with documentation links, pending diff review.
+- [ ] Complete the handoff and journal checkpoint.
+- [ ] Commit and push the tests and setup documentation.
+- [ ] Reproduce the environment on native Windows.
+- [ ] Pass both environment smoke tests on Windows.
+- [ ] Confirm team agreement on Python 3.12 and uv.
+- [ ] Submit the pull request and obtain teammate review.
+
+**Verification** — Ubuntu on Lenovo LOQ, Python 3.12.16, uv 0.14.0, pytest 9.2.0. Both smoke tests passed using `uv run --locked pytest -v`. Latest observed result: 2 passed in 0.02s.
+
+**Commit** — `77e0774` (initial environment configuration).
+
+**Outstanding checks** — Native Windows compatibility and team approval. Tests and documentation are currently local changes pending commit.

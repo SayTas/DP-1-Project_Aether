@@ -49,3 +49,72 @@ For teammate-applied patches, record the pending change here before giving the F
 ## §7 Update rules
 
 Update at checkpoint, sync or commit, after a verified sub-task, when a bug is found or closed, and when a decision changes. Before switching topics, capture what remains and where to resume. Move durable rationale to [decisions.md](decisions.md) and per-commit evidence to [journal.md](journal.md).
+
+
+---
+
+## Checkpoint — Ayman — 2026-12-28
+
+### Current focus
+
+- **Owner:** Ayman (Member 1 — Search & Retrieval).
+- **Issue:** [GitHub #2 — Shared Python development environment](https://github.com/SayTas/DP-1-Project_Aether/issues/2).
+- **Branch:** `feature/2-python-environment`.
+- **Status:** In progress.
+
+### Done and verified
+
+- Initialized the Python project using uv and Python 3.12.
+- Configured `.gitignore`, `.python-version`, `pyproject.toml` and `uv.lock`.
+- Committed and pushed the initial configuration as `77e0774`.
+- Successfully reproduced the initial environment on Ubuntu after migrating from Kali Linux.
+- Added pytest as a development dependency.
+- Implemented Python version and SQLite FTS5 smoke tests.
+- Verified dependency consistency using locked mode.
+- Drafted the development setup guide.
+- Updated the README and active missions.
+
+### Last verified test
+
+- **Platform:** Ubuntu Linux on Lenovo LOQ.
+- **Python:** 3.12.16.
+- **uv:** 0.14.0.
+- **pytest:** 9.2.0.
+- **Command:** `uv run --locked pytest -v`.
+- **Expected:** Both environment smoke tests pass.
+- **Observed:** 2 passed in 0.02s.
+
+### Git state
+
+- **Last confirmed commit:** `77e0774`.
+- **Last verified branch comparison:** One commit ahead and zero commits behind `origin/main`.
+
+Local changes pending commit:
+
+- `README.md`
+- `pyproject.toml`
+- `uv.lock`
+- `docs/development-setup.md`
+- `docs/missions.md`
+- `docs/handoff.md`
+- `tests/test_environment.py`
+
+### Blockers and open questions
+
+- No known technical blockers on Ubuntu.
+- Native Windows environment verification is pending.
+- Team agreement on Python 3.12 and uv is pending.
+
+### Development workflow
+
+Maintain separate repository clones and virtual environments on Ubuntu and Windows. Synchronize committed changes through GitHub.
+
+### Resume point
+
+1. Record the initial environment configuration commit in the change journal.
+2. Review, test, commit and push the local changes.
+3. Reproduce the locked environment on native Windows.
+4. Run both environment smoke tests on Windows.
+5. Record the verification evidence and prepare the pull request for Issue #2.
+
+Search and retrieval implementation will begin after the shared environment setup is finalized.
