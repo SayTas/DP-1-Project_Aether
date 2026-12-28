@@ -19,6 +19,16 @@ Each mission can record status, owner, blocker, verification, and commit hash wh
 
 **Verification** — Confirm docs/setup, seven expected doc/ paths, working-tree status and the actual commit after review.
 
+## Mission — Command UI and desktop integration
+
+**Status** — Browser prototype verified. Desktop integration planned.
+
+- [x] Verify the Command prototype in Helium via the preview URL and push the UI baseline as `161e1e8`.
+- [ ] Test the existing Command page inside a PySide6 desktop window. Check typing, wallpaper selection and glass controls.
+- [ ] Design the movable Aether icon, typed command field, progress state and animated result card.
+- [ ] Connect the result card to verified outputs. For spreadsheet tasks, plan a compact preview with Open in Excel, Save workbook and Save as routine actions.
+- [ ] Offer routine review after a completed, reusable workflow. Let the user choose which inputs to supply again next time.
+
 ## Mission — First Windows workflow
 
 **Status** — Planned. **Owners** — Confirm with the team.
@@ -73,17 +83,16 @@ The desktop cases were informed by the public [Windows-Use releases](https://git
 - [x] Verify Python 3.12 through an automated smoke test.
 - [x] Verify SQLite FTS5 availability through an automated smoke test.
 - [x] Verify the environment using locked dependencies.
-- [x] Draft the development setup guide.
-- [x] Update the root README with documentation links, pending diff review.
-- [ ] Complete the handoff and journal checkpoint.
-- [ ] Commit and push the tests and setup documentation.
-- [ ] Reproduce the environment on native Windows.
-- [ ] Pass both environment smoke tests on Windows.
-- [ ] Confirm team agreement on Python 3.12 and uv.
+- [x] Write the development setup guide and link the documentation from the root README.
+- [x] Commit and push the tests and setup documentation.
+- [x] Reproduce the locked environment on native Windows 11.
+- [x] Pass both environment smoke tests on Windows.
+- [x] Confirm team agreement on Python 3.12 and uv.
+- [x] Update the handoff and journal with verification evidence.
+- [ ] Finish merging `origin/main` into the feature branch and repeat the locked setup and tests on Ubuntu.
 - [ ] Submit the pull request and obtain teammate review.
+- [ ] Merge Issue #2 into `main`.
 
-**Verification** — Ubuntu on Lenovo LOQ, Python 3.12.16, uv 0.14.0, pytest 9.2.0. Both smoke tests passed using `uv run --locked pytest -v`. Latest observed result: 2 passed in 0.02s.
+**Verification** — Python 3.12.16, uv 0.14.0 and pytest 9.2.0. Before the merge, `uv sync --locked` succeeded and `uv run --locked pytest -v` reported two passing tests on Ubuntu (Lenovo LOQ, 0.01–0.02s) and native Windows 11 (0.31s).
 
-**Commit** — `77e0774` (initial environment configuration).
-
-**Outstanding checks** — Native Windows compatibility and team approval. Tests and documentation are currently local changes pending commit.
+**Commits** — `77e0774` (initial configuration) and `7df8719` (smoke tests and setup documentation).

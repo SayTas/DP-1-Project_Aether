@@ -1,5 +1,16 @@
 # Aether — Handoff
 
+## Current checkpoint — 2026-12-28
+
+- **Command UI.** The HTML, CSS, and JavaScript prototype is in `frontend/prototype/`. The command input and glass controls were checked manually in Helium using the preview URL. The four UI files were committed as `161e1e8` and pushed to `origin/main`.
+- **Shared Python setup.** `feature/2-python-environment` defines Python 3.12, uses `uv` to lock dependencies, and adds Python-version and SQLite FTS5 smoke tests. The team agreed on Python 3.12 and uv. Locked setup and both tests passed on Ubuntu and native Windows 11 before the merge.
+- **Desktop integration.** PySide6 is the intended desktop toolkit. The next UI experiment is to load the existing web prototype in a small PySide6 window and verify the glass rendering and controls there.
+- **Next checkpoint.** The merge of `origin/main` into the Issue #2 branch is in progress. Finish the merge and repeat the locked checks on Ubuntu before opening the pull request.
+
+---
+
+## Earlier checkpoints
+
 Last updated 26 November 2026. This checkpoint records the initial documentation commit b548e14 on docs/setup.
 
 ## §1 Current Focus
@@ -71,39 +82,25 @@ Update at checkpoint, sync or commit, after a verified sub-task, when a bug is f
 - Added pytest as a development dependency.
 - Implemented Python version and SQLite FTS5 smoke tests.
 - Verified dependency consistency using locked mode.
-- Drafted the development setup guide.
+- Pushed the smoke tests and [setup guide](development-setup.md) in `7df8719`.
 - Updated the README and active missions.
 
 ### Last verified test
 
-- **Platform:** Ubuntu Linux on Lenovo LOQ.
-- **Python:** 3.12.16.
-- **uv:** 0.14.0.
-- **pytest:** 9.2.0.
-- **Command:** `uv run --locked pytest -v`.
-- **Expected:** Both environment smoke tests pass.
-- **Observed:** 2 passed in 0.02s.
+- **Tools:** Python 3.12.16, uv 0.14.0 and pytest 9.2.0.
+- **Commands:** `uv sync --locked` followed by `uv run --locked pytest -v`.
+- **Expected:** Locked setup succeeds and both `test_python_version` and `test_sqlite_fts5_available` pass.
+- **Ubuntu Linux on Lenovo LOQ:** Setup succeeded and both tests passed in 0.01–0.02s before the merge.
+- **Native Windows 11:** On 2026-12-28 at `7df8719`, setup succeeded and pytest reported 2 passed in 0.31s. The Windows working tree remained clean.
 
 ### Git state
 
-- **Last confirmed commit:** `77e0774`.
-- **Last verified branch comparison:** One commit ahead and zero commits behind `origin/main`.
-
-Local changes pending commit:
-
-- `README.md`
-- `pyproject.toml`
-- `uv.lock`
-- `docs/development-setup.md`
-- `docs/missions.md`
-- `docs/handoff.md`
-- `tests/test_environment.py`
+- **Feature branch:** Local and remote tips are at `7df8719`.
+- **Merge in progress:** Incoming changes from `origin/main` (`7f18f8d`) are staged, including the resolved journal conflict. Both developers’ entries are preserved. The Issue #2 documentation updates remain unstaged.
 
 ### Blockers and open questions
 
-- No known technical blockers on Ubuntu.
-- Native Windows environment verification is pending.
-- Team agreement on Python 3.12 and uv is pending.
+- No known setup blockers. Final Ubuntu verification is pending after the merge.
 
 ### Development workflow
 
@@ -111,10 +108,8 @@ Maintain separate repository clones and virtual environments on Ubuntu and Windo
 
 ### Resume point
 
-1. Record the initial environment configuration commit in the change journal.
-2. Review, test, commit and push the local changes.
-3. Reproduce the locked environment on native Windows.
-4. Run both environment smoke tests on Windows.
-5. Record the verification evidence and prepare the pull request for Issue #2.
+1. Review the staged merge and unstaged documentation updates, then finish the merge on the feature branch.
+2. On Ubuntu, repeat `uv sync --locked` and `uv run --locked pytest -v`. Record the results.
+3. Push the verified branch, open the Issue #2 pull request and obtain teammate review before merging into `main`.
 
-Search and retrieval implementation will begin after the shared environment setup is finalized.
+Ayman’s next Search & Retrieval milestone is file discovery and scanning in approved folders.

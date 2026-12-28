@@ -16,7 +16,7 @@ Follow a request through intent, proposed plan, validation, adapter, verificatio
 
 ## 3. Repository layout
 
-The last verified Git inventory listed README.md. The prepared documentation bundle contains doc/. See [handoff.md](handoff.md) for the current state of the local setup. The build guide suggests a future code/ tree for UI, runtime, adapters, retrieval, planners, storage and tests. Check actual Git paths before giving edits or commands.
+The repository contains the Command UI prototype under `frontend/prototype/`. Development records are under `docs/`, architecture proposals under `docs/architecture/`, and the requirements baseline under `docs/requirements/`. Use [handoff.md](handoff.md) for the latest implementation and verification status. Check actual Git paths before giving edits or commands.
 
 ## 4. Codebase registry and module responsibilities
 
@@ -29,7 +29,7 @@ The last verified Git inventory listed README.md. The prepared documentation bun
 | Storage | Search and repeatable workflows need persistent local records. | Persist search records, versioned routines and run evidence under the v1.5 privacy and retention rules. |
 | User interface | The user needs to see what Aether found, changed or needs help with. | Show search evidence, choices, approvals, progress, partial results and routine controls. |
 
-These are responsibilities to map to actual code paths as they land. The last verified Git inventory listed only README.md. Earlier CLI demonstrations are prototype evidence outside this checked repo state.
+These responsibilities describe the intended modules. The Command UI exists under `frontend/prototype/` and currently simulates execution. Earlier standalone CLI demonstrations are evidence for the operations tested there. Use [handoff.md](handoff.md) to check which capabilities are connected to the repository UI.
 
 As modules land, add the actual path, purpose, inputs, outputs, dependencies, main entry point, and evidence for supported behavior. Link to the relevant decision or mission and record compatibility constraints a future edit needs to preserve.
 

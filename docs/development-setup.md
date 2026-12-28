@@ -16,7 +16,7 @@ Aether targets Windows 11. Platform-independent components, including search and
 | pytest | Managed by uv | Automated testing |
 | SQLite FTS5 | Required | Full-text search |
 
-Python 3.12 and uv are the proposed shared tooling for GitHub Issue #2, pending team agreement.
+The team agreed to use Python 3.12 and uv for GitHub Issue #2.
 
 ## 3. Install uv
 
@@ -65,9 +65,11 @@ git clone https://github.com/SayTas/DP-1-Project_Aether.git
 cd DP-1-Project_Aether
 ```
 
-Use the appropriate task branch when working on an active GitHub issue.
+To test Issue #2 before it merges into `main`, switch to the feature branch in the new clone before setting up Python.
 
-The environment configuration is initially available on `feature/2-python-environment` until Issue #2 is merged into main.
+```bash
+git switch feature/2-python-environment
+```
 
 ## 5. Set Up the Python Environment
 
@@ -160,20 +162,19 @@ Follow [the team Git workflow](git-workflow.md) when managing branches, commits 
 | Environment | Verification | Status |
 |---|---|---|
 | Kali Linux | Initial Python environment and lockfile | Passed |
-| Ubuntu Linux — LOQ | Reproduction of initial locked environment | Passed |
-| Ubuntu Linux — LOQ | Python 3.12.16 and pytest 9.2.0 | Passed |
-| Ubuntu Linux — LOQ | Python version and SQLite FTS5 smoke tests | 2 passed |
-| Windows 11 | Environment reproduction and smoke tests | Pending |
+| Ubuntu Linux — LOQ | Locked setup and both smoke tests before the merge | 2 passed in 0.01–0.02s |
+| Native Windows 11 | Locked setup and both smoke tests at `7df8719` on 2026-12-28 | 2 passed in 0.31s |
 
-Latest Ubuntu verification command:
+Both platforms used Python 3.12.16, uv 0.14.0 and pytest 9.2.0.
 
 ```bash
+uv sync --locked
 uv run --locked pytest -v
 ```
 
-Observed result: 2 passed in 0.01s.
+Locked setup succeeded and both `test_python_version` and `test_sqlite_fts5_available` passed. The Windows working tree remained clean.
 
-Windows compatibility remains unverified until the same tests are executed on native Windows.
+Final Ubuntu verification is pending after the current merge of `origin/main` into the feature branch.
 
 ## 11. Related Documentation
 

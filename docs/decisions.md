@@ -30,7 +30,7 @@ Use a dated title and record **Decision**, **Alternatives considered**, **Why**,
 - **Why** — Reproducible dependency management, isolated environments, consistent development tooling and cross-platform support.
 - **Consequence** — Track `pyproject.toml`, `.python-version` and `uv.lock`. Keep virtual environments local and use `uv sync --locked` for reproducible setup.
 - **Affected paths** — `pyproject.toml`, `.python-version`, `uv.lock`, `.gitignore`, `docs/development-setup.md`.
-- **Verification** — Initial environment reproduced on Kali and Ubuntu. Both automated environment smoke tests passed on Ubuntu.
-- **Status** — Active. Team agreement confirmed by Ayman. Native Windows verification remains pending.
+- **Verification** — The initial environment was created on Kali Linux. Locked setup and both smoke tests passed on Ubuntu and on native Windows 11 (2026-12-28 at `7df8719`).
+- **Status** — Active. Team agreement confirmed by Ayman.
 - **Issue** — #2.
 - **Commit** — `77e0774` (initial configuration).
