@@ -12,24 +12,19 @@
 
 :root {
     color-scheme: light;
-    /* Added "Inter" right before the fallback */
     font-family: "Aether SF Pro", "SF Pro Text", "Inter", "Segoe UI Variable", system-ui, sans-serif;
 
-    /* Default Light Variables */
     --wallpaper-glass: 255 255 255;
     --wallpaper-text: #1c2825;
     --wallpaper-muted: #4a5a55;
     --wallpaper-edge: rgba(0, 0, 0, 0.15);
     --wallpaper-focus: #17664f;
 
-    /* Soft white glow for dark text (NO HARSH BORDER) */
     --text-halo: 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.8);
-
-    /* Shared Glass */
-    --glass-bg: rgba(var(--wallpaper-glass) / 0.15);
-    --glass-border: var(--wallpaper-edge);
-    --glass-highlight: inset 0 1px 2px rgba(255, 255, 255, 1);
-    --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+    --glass-bg: rgba(var(--wallpaper-glass) / var(--glass-tint, 0.05));
+    --glass-border: rgba(var(--wallpaper-glass) / 0.2);
+    --glass-blur: 16px;
+    --glass-tint: 0.05;
 }
 
 body[data-wallpaper-tone="dark"] {
@@ -39,12 +34,7 @@ body[data-wallpaper-tone="dark"] {
     --wallpaper-muted: #d7e4df;
     --wallpaper-edge: rgba(222, 244, 235, 0.25);
     --wallpaper-focus: #a9edcb;
-
     --glass-bg: rgba(var(--wallpaper-glass) / 0.25);
-    --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.15);
-    --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.2);
-
-    /* Soft dark glow for white text (NO HARSH BORDER) */
     --text-halo: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 16px rgba(0, 0, 0, 0.7);
 }
 
@@ -55,11 +45,7 @@ body[data-wallpaper-tone="light"] {
     --wallpaper-muted: #304940;
     --wallpaper-edge: rgba(37, 83, 65, 0.3);
     --wallpaper-focus: #17664f;
-
     --glass-bg: rgba(var(--wallpaper-glass) / 0.15);
-    --glass-highlight: inset 0 1px 2px rgba(255, 255, 255, 1);
-    --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
-
     --text-halo: 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.9);
 }
 
@@ -155,13 +141,8 @@ textarea:focus-visible {
     justify-content: center;
     gap: 2px;
     padding: 4px;
-    border: 1px solid var(--glass-border);
     border-radius: 999px;
-    background: var(--glass-bg);
-    backdrop-filter: blur(30px) saturate(200%);
-    -webkit-backdrop-filter: blur(30px) saturate(200%);
-    box-shadow: var(--glass-highlight), var(--glass-shadow);
-    transition: background 250ms ease, border-color 250ms ease;
+    /* Background and filter handled by .liquid-glass */
 }
 
 .dock-bubble {
@@ -175,10 +156,7 @@ textarea:focus-visible {
     border: none;
     border-radius: 999px;
     background: color-mix(in srgb, var(--dock-color, #00776b) 12%, rgba(var(--wallpaper-glass) / 0.4));
-    box-shadow:
-        0 4px 12px color-mix(in srgb, var(--dock-color, #00776b) 15%, transparent),
-        inset 0 1px 1px rgba(255, 255, 255, 0.6),
-        inset 0 0 0 1px color-mix(in srgb, var(--dock-color, #00776b) 25%, transparent);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--dock-color, #00776b) 15%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 0 0 1px color-mix(in srgb, var(--dock-color, #00776b) 25%, transparent);
     pointer-events: none;
 }
 
@@ -288,21 +266,26 @@ textarea:focus-visible {
     align-items: center;
 }
 
-#bg-toggle-btn {
+#bg-toggle-btn, #choose-background, #glass-settings-btn {
     display: grid;
     place-items: center;
+    padding: 8px 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    color: var(--wallpaper-text);
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 12px 32px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: all 200ms ease;
+}
+
+#bg-toggle-btn {
     width: 38px;
     height: 38px;
     padding: 0;
-    border: 1px solid var(--glass-border);
     border-radius: 50%;
-    background: var(--glass-bg);
-    backdrop-filter: blur(30px) saturate(200%);
-    -webkit-backdrop-filter: blur(30px) saturate(200%);
-    box-shadow: var(--glass-highlight), var(--glass-shadow);
-    color: var(--wallpaper-text);
-    cursor: pointer;
-    transition: all 200ms ease;
 }
 
 #bg-toggle-btn:hover {
@@ -323,7 +306,7 @@ textarea:focus-visible {
     background: var(--glass-bg);
     backdrop-filter: blur(30px) saturate(200%);
     -webkit-backdrop-filter: blur(30px) saturate(200%);
-    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 12px 32px rgba(0, 0, 0, 0.1);
     z-index: 100;
 }
 
@@ -357,7 +340,7 @@ textarea:focus-visible {
     border-radius: 50%;
     background: var(--wallpaper-text);
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     transition: transform 100ms ease;
 }
 
@@ -372,7 +355,7 @@ textarea:focus-visible {
     border-radius: 50%;
     background: var(--wallpaper-text);
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 #choose-background {
@@ -382,7 +365,7 @@ textarea:focus-visible {
     background: var(--glass-bg);
     backdrop-filter: blur(30px) saturate(200%);
     -webkit-backdrop-filter: blur(30px) saturate(200%);
-    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 12px 32px rgba(0, 0, 0, 0.1);
     color: var(--wallpaper-text);
     font-weight: 500;
     transition: all 200ms ease;
@@ -421,14 +404,13 @@ textarea:focus-visible {
     z-index: 2;
 }
 
-/* --- TITLE (Standard SF Pro + Soft Glow) --- */
+/* --- TITLE --- */
 .intro {
     margin-bottom: 24px;
     text-align: center;
 }
 
 .intro h1 {
-    /* Standard SF Pro font */
     font-family: "Aether SF Pro", "SF Pro Text", "SF Pro", sans-serif;
     margin: 0 0 8px;
     font-size: clamp(26px, 4vw, 36px);
@@ -436,7 +418,6 @@ textarea:focus-visible {
     font-weight: 650;
     color: var(--wallpaper-text);
     text-shadow: var(--text-halo);
-    /* The soft glow effect */
 }
 
 .intro p {
@@ -446,47 +427,101 @@ textarea:focus-visible {
     opacity: 0.85;
     font-weight: 500;
     text-shadow: var(--text-halo);
-    /* The soft glow effect */
 }
 
-/* --- UNIFIED GLASS FORM --- */
+/* --- UNIVERSAL LIQUID GLASS TARGETS --- */
+.liquid-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    border: none;
+    box-shadow:
+        inset -0.26px -0.97px 0 rgb(255 255 255 / calc(0.68 * var(--glass-rim-light, 1))),
+        inset 0.26px 0.97px 0 rgb(255 255 255 / calc(0.22 * var(--glass-rim-light, 1))),
+        inset 0 0 0 1px rgba(15, 25, 45, 0.08),
+        0 1px 1px rgba(10, 20, 40, 0.04),
+        0 24px 48px -20px rgba(10, 20, 40, 0.62);
+    transition: background 250ms ease, backdrop-filter 250ms ease;
+}
+
+.liquid-glass.is-refracting {
+    backdrop-filter: var(--lg-refract) blur(var(--glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: var(--lg-refract) blur(var(--glass-blur)) saturate(140%);
+}
+
+/* --- CODE BOSS LIQUID GLASS IMPLEMENTATION (LAYERED) --- */
 .composer-glass {
     position: relative;
     border-radius: 28px;
     isolation: isolate;
+    /* The form will provide the tint and rim */
 }
 
+/* 
+  LAYER 1: The Lens 
+  This does the actual bending of the background.
+*/
+.liquid-lens {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    /* Fallback for non-Chromium browsers */
+    -webkit-backdrop-filter: blur(1px) saturate(140%);
+    backdrop-filter: blur(1px) saturate(140%);
+}
+
+/* THIS IS THE MISSING RULE THAT APPLIES THE SVG FILTER */
+.liquid-lens.is-refracting {
+    -webkit-backdrop-filter: var(--lg-refract) blur(1px) saturate(140%);
+    backdrop-filter: var(--lg-refract) blur(1px) saturate(140%);
+}
+
+/* 
+  LAYER 2: The Form (Tint + Rim + Content)
+  This sits above the lens. The text inside stays perfectly sharp.
+*/
 #composer-form {
     position: relative;
     z-index: 1;
     padding: 14px 16px;
-    background: var(--glass-bg);
-    backdrop-filter: blur(30px) saturate(200%);
-    -webkit-backdrop-filter: blur(30px) saturate(200%);
-    border: 1px solid var(--glass-border);
+    /* Very light tint so the background shows through */
+    background: rgba(var(--wallpaper-glass) / 0.05);
     border-radius: inherit;
-    box-shadow: var(--glass-highlight), inset 0 -1px 2px rgba(0, 0, 0, 0.05), var(--glass-shadow);
+    /* The CodeBoss rim and shadow (micro-shadows) */
+    box-shadow:
+        inset -0.26px -0.97px 0 rgb(255 255 255 / calc(0.68 * var(--glass-rim-light, 1))),
+        inset 0.26px 0.97px 0 rgb(255 255 255 / calc(0.22 * var(--glass-rim-light, 1))),
+        inset 0 0 0 1px rgba(15, 25, 45, 0.08),
+        0 1px 1px rgba(10, 20, 40, 0.04),
+        0 24px 48px -20px rgba(10, 20, 40, 0.62);
     transition: all 250ms ease;
 }
 
-#composer-form:focus-within {
-    outline: none;
-    background: rgba(var(--wallpaper-glass) / 0.25);
-    border-color: rgba(80, 180, 130, 0.6);
+/* Focus state: Green rim */
+.composer-glass:focus-within #composer-form {
+    background: rgba(var(--wallpaper-glass) / 0.12);
+    box-shadow:
+        inset -0.26px -0.97px 0 rgb(255 255 255 / calc(0.68 * var(--glass-rim-light, 1))),
+        inset 0.26px 0.97px 0 rgb(255 255 255 / calc(0.22 * var(--glass-rim-light, 1))),
+        inset 0 0 0 1px rgba(80, 180, 130, 0.6),
+        0 1px 1px rgba(10, 20, 40, 0.04),
+        0 24px 48px -20px rgba(10, 20, 40, 0.62);
 }
 
-#composer-form:focus-within[data-has-text] {
-    border-color: rgba(80, 180, 130, 0.9);
+/* Type state: Green halo (Targeting the wrapper correctly) */
+.composer-glass[data-has-text]:focus-within #composer-form {
     box-shadow:
-        var(--glass-highlight),
+        inset -0.26px -0.97px 0 rgb(255 255 255 / calc(0.68 * var(--glass-rim-light, 1))),
+        inset 0.26px 0.97px 0 rgb(255 255 255 / calc(0.22 * var(--glass-rim-light, 1))),
+        inset 0 0 0 1px rgba(80, 180, 130, 0.9),
         inset 0 0 20px rgba(75, 206, 139, calc(var(--halo-strength, 0.12) * 2)),
-        inset 0 -1px 2px rgba(0, 0, 0, 0.05),
         0 0 var(--halo-near, 14px) rgba(48, 188, 115, calc(var(--halo-strength, 0.12) * 1.5)),
         0 0 var(--halo-far, 45px) rgba(91, 213, 143, calc(var(--halo-strength, 0.12) * 1.5)),
-        0 0 calc(var(--halo-far, 45px) * 1.8) rgba(118, 218, 162, calc(var(--halo-strength, 0.12) * 1.2)),
-        var(--glass-shadow);
+        0 24px 48px -20px rgba(10, 20, 40, 0.62);
 }
 
+/* The text input itself is fully transparent */
 #command-input {
     display: block;
     width: 100%;
@@ -501,14 +536,6 @@ textarea:focus-visible {
     resize: none;
     font-size: 16px;
     font-weight: 500;
-}
-
-#command-input::placeholder {
-    color: var(--wallpaper-muted);
-}
-
-#command-input:focus-visible {
-    outline: none;
 }
 
 /* --- ACTION BUTTONS --- */
@@ -567,30 +594,21 @@ textarea:focus-visible {
 .example-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px; /* Increased gap slightly for better balance between the two buttons */
+    gap: 12px;
 }
 
 .example-list button,
 #run-panel {
-    /* Tighter, proportional padding */
     padding: 10px 16px;
-    border: 1px solid var(--glass-border);
     border-radius: 16px;
-    background: var(--glass-bg);
-    backdrop-filter: blur(30px) saturate(200%);
-    -webkit-backdrop-filter: blur(30px) saturate(200%);
-    box-shadow: var(--glass-highlight), var(--glass-shadow);
     color: var(--wallpaper-text);
     font-weight: 500;
-    
-    /* Flexbox ensures the text is perfectly centered vertically */
     display: flex;
     align-items: center;
     justify-content: flex-start;
     text-align: left;
     line-height: 1.3;
     min-height: 48px;
-    
     transition: all 180ms ease;
 }
 
@@ -598,7 +616,7 @@ textarea:focus-visible {
     background: rgba(var(--wallpaper-glass) / 0.3);
     border-color: rgba(80, 180, 130, 0.6);
     transform: translateY(-2px);
-    box-shadow: var(--glass-highlight), 0 6px 16px rgba(0, 0, 0, 0.1);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 6px 16px rgba(0, 0, 0, 0.1);
 }
 
 .run-header {
@@ -614,7 +632,7 @@ textarea:focus-visible {
     text-shadow: var(--text-halo);
 }
 
-/* --- MEDIA QUERIES & ACCESSIBILITY --- */
+/* --- MEDIA QUERIES --- */
 @media (max-width: 760px) {
     .app-header {
         grid-template-columns: 1fr;
@@ -680,7 +698,7 @@ textarea:focus-visible {
         transform: none;
     }
 }
-/* Force remove any invisible borders, outlines, or rendering artifacts at the top */
+
 .app-header,
 #command-scene {
     border: none !important;
@@ -689,9 +707,81 @@ textarea:focus-visible {
     background: transparent !important;
 }
 
-/* Ensure the body doesn't have a default border or margin causing the line */
 html,
 body {
     border: none !important;
     outline: none !important;
+}
+/* --- GLASS SETTINGS PANEL --- */
+#glass-panel {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    min-width: 220px;
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 12px 32px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+}
+
+#glass-panel .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#glass-panel label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--wallpaper-text);
+}
+
+#glass-panel input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: rgba(var(--wallpaper-glass) / 0.3);
+    border-radius: 2px;
+    outline: none;
+}
+
+#glass-panel input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--wallpaper-text);
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+/* Shared blur for every glass surface. */
+:is(.liquid-glass, .liquid-lens, #choose-background, #bg-toggle-btn,
+    #glass-settings-btn, #bg-panel, #glass-panel, #run-panel) {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+/* Add refraction when the glass engine has enabled it. */
+:is(.liquid-glass, .liquid-lens, #choose-background, #bg-toggle-btn,
+    #glass-settings-btn, #bg-panel, #glass-panel, #run-panel).is-refracting {
+    -webkit-backdrop-filter: var(--lg-refract) blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: var(--lg-refract) blur(var(--glass-blur)) saturate(140%);
+}
+
+/* Tint the form above its separate lens so the input text stays sharp. */
+:is(.liquid-glass, #choose-background, #bg-toggle-btn,
+    #glass-settings-btn, #bg-panel, #glass-panel, #run-panel),
+:is(.example-list button, #choose-background, #bg-toggle-btn):hover,
+#composer-form,
+.composer-glass:focus-within #composer-form {
+    background: rgb(var(--wallpaper-glass) / var(--glass-tint));
 }

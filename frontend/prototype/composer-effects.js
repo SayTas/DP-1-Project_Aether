@@ -56,7 +56,7 @@
         const length = input.value.trim().length;
         const amount = Math.min(length / 360, 1);
 
-        form.toggleAttribute('data-has-text', length > 0);
+        form.closest('.composer-glass')?.toggleAttribute('data-has-text', length > 0);
         form.style.setProperty('--halo-near', `${14 + amount * 30}px`);
         form.style.setProperty('--halo-far', `${45 + amount * 150}px`);
         form.style.setProperty('--halo-strength', String(.12 + amount * .16));
@@ -437,4 +437,50 @@
     sliderY.addEventListener('input', updateBackgroundPosition);
 
     window.addEventListener('resize', updateWallpaperTone);
+})();
+
+// --- GLASS SETTINGS CONTROLLER ---
+(() => {
+    const button = document.getElementById('glass-settings-btn');
+    const panel = document.getElementById('glass-panel');
+    const refractionSlider = document.getElementById('glass-refract-slider');
+    const dispersionSlider = document.getElementById('glass-dispersion-slider');
+    const blurSlider = document.getElementById('glass-blur-slider');
+    const tintSlider = document.getElementById('glass-tint-slider');
+
+    if (!button || !panel || !refractionSlider || !dispersionSlider || !blurSlider || !tintSlider) return;
+
+    button.addEventListener('click', () => {
+        panel.hidden = !panel.hidden;
+    });
+
+    document.addEventListener('click', event => {
+        if (!panel.contains(event.target) && !button.contains(event.target)) {
+            panel.hidden = true;
+        }
+    });
+
+    function updateGlass() {
+        const blur = Number(blurSlider.value);
+        const frost = blur / Number(blurSlider.max);
+        const blurRadius = blur * (1 + frost * 0.67);
+        const refractionMix = 1 - Math.max(0, (frost - 0.35) / 0.65);
+
+        document.documentElement.style.setProperty('--glass-blur', `${blurRadius}px`);
+        document.documentElement.style.setProperty('--glass-rim-light', 1 - frost * 0.75);
+
+        window.liquidGlass?.(
+            Number(refractionSlider.value) * refractionMix,
+            Number(dispersionSlider.value)
+        );
+    }
+
+    tintSlider.addEventListener('input', () => {
+        document.documentElement.style.setProperty('--glass-tint', tintSlider.value);
+    });
+
+    blurSlider.addEventListener('input', updateGlass);
+    refractionSlider.addEventListener('input', updateGlass);
+    dispersionSlider.addEventListener('input', updateGlass);
+    updateGlass();
 })();
