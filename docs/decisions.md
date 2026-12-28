@@ -22,3 +22,15 @@ Use a dated title and record **Decision**, **Alternatives considered**, **Why**,
 - **Why** — A teammate can resume interrupted work and trace a verified change back to its rationale and commit.
 - **Consequence** — Update the file that owns each fact. Keep the handoff brief. Review the source documents before wiring the boot generator and journal hook.
 - **Status** — Active. Tooling is pending.
+
+## 2026-12-28 · Standardize on Python 3.12 and uv
+
+- **Decision** — Use Python 3.12.x and uv for Aether's shared Python development environment.
+- **Alternatives considered** — System Python with pip and manually managed virtual environments.
+- **Why** — Reproducible dependency management, isolated environments, consistent development tooling and cross-platform support.
+- **Consequence** — Track `pyproject.toml`, `.python-version` and `uv.lock`. Keep virtual environments local and use `uv sync --locked` for reproducible setup.
+- **Affected paths** — `pyproject.toml`, `.python-version`, `uv.lock`, `.gitignore`, `docs/development-setup.md`.
+- **Verification** — The initial environment was created on Kali Linux. Locked setup and both smoke tests passed on Ubuntu and on native Windows 11 (2026-12-28 at `7df8719`).
+- **Status** — Active. Team agreement confirmed by Ayman.
+- **Issue** — #2.
+- **Commit** — `77e0774` (initial configuration).

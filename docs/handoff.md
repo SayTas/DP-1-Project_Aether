@@ -3,9 +3,9 @@
 ## Current checkpoint — 2026-12-28
 
 - **Command UI.** The HTML, CSS, and JavaScript prototype is in `frontend/prototype/`. The command input and glass controls were checked manually in Helium using the preview URL. The four UI files were committed as `161e1e8` and pushed to `origin/main`.
-- **Shared Python setup.** `feature/2-python-environment` defines Python 3.12, uses `uv` to lock dependencies, and adds Python-version and SQLite FTS5 smoke tests. The branch handoff reports two passing tests on Ubuntu. Native Windows verification is pending.
+- **Shared Python setup.** `feature/2-python-environment` defines Python 3.12, uses `uv` to lock dependencies, and adds Python-version and SQLite FTS5 smoke tests. The team agreed on Python 3.12 and uv. Locked setup and both tests passed on Ubuntu and native Windows 11 before the merge.
 - **Desktop integration.** PySide6 is the intended desktop toolkit. The next UI experiment is to load the existing web prototype in a small PySide6 window and verify the glass rendering and controls there.
-- **Next checkpoint.** Test the environment branch on native Windows as part of the team’s review of Issue #2. Record the setup command and the smoke-test results in this handoff.
+- **Next checkpoint.** The merge of `origin/main` into the Issue #2 branch is in progress. Finish the merge and repeat the locked checks on Ubuntu before opening the pull request.
 
 ---
 
@@ -60,3 +60,56 @@ For teammate-applied patches, record the pending change here before giving the F
 ## §7 Update rules
 
 Update at checkpoint, sync or commit, after a verified sub-task, when a bug is found or closed, and when a decision changes. Before switching topics, capture what remains and where to resume. Move durable rationale to [decisions.md](decisions.md) and per-commit evidence to [journal.md](journal.md).
+
+
+---
+
+## Checkpoint — Ayman — 2026-12-28
+
+### Current focus
+
+- **Owner:** Ayman (Member 1 — Search & Retrieval).
+- **Issue:** [GitHub #2 — Shared Python development environment](https://github.com/SayTas/DP-1-Project_Aether/issues/2).
+- **Branch:** `feature/2-python-environment`.
+- **Status:** In progress.
+
+### Done and verified
+
+- Initialized the Python project using uv and Python 3.12.
+- Configured `.gitignore`, `.python-version`, `pyproject.toml` and `uv.lock`.
+- Committed and pushed the initial configuration as `77e0774`.
+- Successfully reproduced the initial environment on Ubuntu after migrating from Kali Linux.
+- Added pytest as a development dependency.
+- Implemented Python version and SQLite FTS5 smoke tests.
+- Verified dependency consistency using locked mode.
+- Pushed the smoke tests and [setup guide](development-setup.md) in `7df8719`.
+- Updated the README and active missions.
+
+### Last verified test
+
+- **Tools:** Python 3.12.16, uv 0.14.0 and pytest 9.2.0.
+- **Commands:** `uv sync --locked` followed by `uv run --locked pytest -v`.
+- **Expected:** Locked setup succeeds and both `test_python_version` and `test_sqlite_fts5_available` pass.
+- **Ubuntu Linux on Lenovo LOQ:** Setup succeeded and both tests passed in 0.01–0.02s before the merge.
+- **Native Windows 11:** On 2026-12-28 at `7df8719`, setup succeeded and pytest reported 2 passed in 0.31s. The Windows working tree remained clean.
+
+### Git state
+
+- **Feature branch:** Local and remote tips are at `7df8719`.
+- **Merge in progress:** Incoming changes from `origin/main` (`7f18f8d`) are staged, including the resolved journal conflict. Both developers’ entries are preserved. The Issue #2 documentation updates remain unstaged.
+
+### Blockers and open questions
+
+- No known setup blockers. Final Ubuntu verification is pending after the merge.
+
+### Development workflow
+
+Maintain separate repository clones and virtual environments on Ubuntu and Windows. Synchronize committed changes through GitHub.
+
+### Resume point
+
+1. Review the staged merge and unstaged documentation updates, then finish the merge on the feature branch.
+2. On Ubuntu, repeat `uv sync --locked` and `uv run --locked pytest -v`. Record the results.
+3. Push the verified branch, open the Issue #2 pull request and obtain teammate review before merging into `main`.
+
+Ayman’s next Search & Retrieval milestone is file discovery and scanning in approved folders.

@@ -62,3 +62,37 @@ The desktop cases were informed by the public [Windows-Use releases](https://git
 - [ ] Resolve pending journal stubs using the commit diff and test evidence.
 - [ ] Consider archiving the journal at roughly 500 lines and the decision log at roughly 200 entries. Keep older records searchable.
 - [ ] Check generated boot size once the boot tooling exists. Use the thresholds in [voice.md](voice.md).
+
+## Mission — Shared Python development environment
+
+**Status** — In progress. **Owner** — Ayman (Member 1 — Search & Retrieval).
+
+**Issue** — [GitHub #2](https://github.com/SayTas/DP-1-Project_Aether/issues/2).
+
+**Branch** — `feature/2-python-environment`.
+
+**Goal** — Establish a reproducible Python development environment using uv and Python 3.12 across Linux and Windows.
+
+- [x] Create the Python project configuration.
+- [x] Configure Python version requirements.
+- [x] Configure Git exclusions.
+- [x] Generate the dependency lockfile.
+- [x] Commit and push the initial environment configuration.
+- [x] Reproduce the environment on a second Linux machine.
+- [x] Add pytest as a development dependency.
+- [x] Verify Python 3.12 through an automated smoke test.
+- [x] Verify SQLite FTS5 availability through an automated smoke test.
+- [x] Verify the environment using locked dependencies.
+- [x] Write the development setup guide and link the documentation from the root README.
+- [x] Commit and push the tests and setup documentation.
+- [x] Reproduce the locked environment on native Windows 11.
+- [x] Pass both environment smoke tests on Windows.
+- [x] Confirm team agreement on Python 3.12 and uv.
+- [x] Update the handoff and journal with verification evidence.
+- [ ] Finish merging `origin/main` into the feature branch and repeat the locked setup and tests on Ubuntu.
+- [ ] Submit the pull request and obtain teammate review.
+- [ ] Merge Issue #2 into `main`.
+
+**Verification** — Python 3.12.16, uv 0.14.0 and pytest 9.2.0. Before the merge, `uv sync --locked` succeeded and `uv run --locked pytest -v` reported two passing tests on Ubuntu (Lenovo LOQ, 0.01–0.02s) and native Windows 11 (0.31s).
+
+**Commits** — `77e0774` (initial configuration) and `7df8719` (smoke tests and setup documentation).

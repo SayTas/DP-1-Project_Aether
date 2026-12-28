@@ -53,6 +53,22 @@ The planned post-commit hook should append one stub per new hash and preserve ea
 - **Verified:** (fill in)
 - **Commit:** `32b2867`
 
+## 2026-12-25 — chore: initialize Python development environment (#2)
+
+- **Issue:** Establish a reproducible shared Python development environment.
+- **Solution:** Initialized the uv-managed Python project, restricted the supported Python version to 3.12.x, generated the initial lockfile and configured Git exclusions.
+- **Files:** `.gitignore`, `.python-version`, `pyproject.toml`, `uv.lock`.
+- **Verified:** Initial environment successfully created on Kali Linux and subsequently reproduced on Ubuntu using `uv sync --locked`. Project Python 3.12.16 verified. System Python remained unchanged. Native Windows verification pending.
+- **Commit:** `77e0774`
+
+## 2026-12-28 — chore: add environment smoke tests and setup documentation (#2)
+
+- **Issue:** Developers needed a reproducible way to check Python 3.12 and SQLite FTS5 on Linux and Windows.
+- **Solution:** Added pytest as a development dependency, two smoke tests and a guide to locked setup and verification.
+- **Files:** `README.md`, `docs/decisions.md`, `docs/development-setup.md`, `docs/handoff.md`, `docs/journal.md`, `docs/missions.md`, `pyproject.toml`, `tests/test_environment.py`, `uv.lock`.
+- **Verified:** With Python 3.12.16, uv 0.14.0 and pytest 9.2.0, `uv sync --locked` succeeded and `uv run --locked pytest -v` passed both expected checks (`test_python_version` and `test_sqlite_fts5_available`). Ubuntu reported 2 passed in 0.01–0.02s. Native Windows 11 at this commit reported 2 passed in 0.31s on 2026-12-28 and the working tree stayed clean. Ubuntu verification after merging `origin/main` is pending.
+- **Commit:** `7df8719`
+
 ## 2026-12-28 — Polish Aether command UI and liquid glass controls
 
 - **Issue:** Polish the Command prototype and make the glass controls respond consistently across its main surfaces.
