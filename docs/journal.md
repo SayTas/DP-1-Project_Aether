@@ -76,3 +76,57 @@ The planned post-commit hook should append one stub per new hash and preserve ea
 - **Files:** `frontend/prototype/command.html`, `frontend/prototype/composer-effects.css`, `frontend/prototype/composer-effects.js`, `frontend/prototype/liquid-glass.js`.
 - **Verified:** Manually checked the command input and glass controls in Helium via the preview URL. Native PySide6 rendering is pending.
 - **Commit:** `161e1e8`, pushed to `origin/main`.
+
+
+## 2026-12-28 — Merge pull request #3 from SayTas/feature/2-python-environment
+
+- **Issue:** #2 — Shared Python development environment.
+- **Solution:** Merged the environment branch into `main` through PR #3. This supersedes the earlier pending-merge checkpoint; historical entries above retain their original state.
+- **Files:** Integrated environment configuration, smoke tests and setup documentation, alongside the branch's documentation updates; see the feature commits above for those paths.
+- **Verified:** Git history confirms merge `c068a28`. The developer independently ran `git switch main`, `git pull --ff-only origin main`, `uv sync --locked` and `uv run --locked pytest -v` on Ubuntu; locked setup succeeded and 2 environment tests passed. Automatic closure of Issue #2 is not confirmed.
+- **Commit:** `c068a28`.
+
+## 2026-12-29 — feat(retrieval): implement authorized source scanner
+
+- **Issue:** #4 — Authorized source discovery and file scanning, MOD-02; Ayman (Member 1).
+- **Solution:** Configured editable setuptools src-layout packaging and implemented iterative depth-first metadata discovery for TXT/CSV/DOCX/PDF, separate internal records and path checks, recoverable failure reporting and regression tests. See [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) and [decision log](decisions.md) for behavior, rationale and limitations.
+- **Files:** `pyproject.toml`, `uv.lock`, `src/aether/__init__.py`, `src/aether/modules/__init__.py`, `src/aether/modules/retrieval/{__init__,models,path_safety,scanner}.py`, `tests/test_scanner.py`, `tests/test_path_safety.py`, `tests/test_scanner_windows.py`. Git reports 11 files changed, 811 insertions and 1 deletion.
+- **Verified — Ubuntu:** The developer independently ran `uv run --locked pytest -v -rs` on native Ubuntu with Python 3.12.16, pytest 9.2.0 and pluggy 1.7.0: 33 collected, 32 passed, 0 failed, 1 skipped in 0.04s. The sole skip was `test_windows_junction_is_skipped_and_rejected_in_scan_roots`, reason `Requires native Windows junctions`. All Ubuntu symbolic link tests passed. The developer also verified staged whitespace checks and the implementation commit.
+- **Verified — Git:** Author Ayman Binta Altaf Nondiny; commit date 2026-12-29 21:31:57 +0600. Implementation pushed successfully to `origin/feature/4-source-scanner`; the developer verified matching local/remote hashes and a clean Ubuntu tree. Local inspection for this documentation checkpoint also found HEAD and the remote-tracking branch at this hash. Issue #4 is not merged into `main`.
+- **Commit:** `7a038c9c792549a9a35d0d9e105fb59e4f14bc08` (`7a038c9`).
+
+### Subsequent native Windows verification — same implementation commit
+
+The commit message recorded native Windows verification as pending at commit time. The developer subsequently booted native Windows 11 and verified `7a038c9c792549a9a35d0d9e105fb59e4f14bc08` on `feature/4-source-scanner` in the separate clone `C:\Users\LOQ\Projects\DP-1-Project_Aether`. Terminal OS version: `10.0.26300.9457`. The clone was synchronized through GitHub; no source files or virtual environments were manually copied between operating systems.
+
+Commands executed:
+
+```powershell
+uv sync --locked
+uv run --locked python -c "import sys; print('Platform:', sys.platform); print('Python:', sys.version); print('Executable:', sys.executable)"
+uv run --locked pytest -v -rs tests/test_scanner_windows.py
+uv run --locked pytest -v -rs
+```
+
+Environment: `win32`, Python 3.12.16, AMD64, pytest 9.2.0, pluggy 1.7.0; native virtual environment executable under `.venv\Scripts\python.exe`.
+
+| Run | Collected | Passed | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| Ubuntu full suite | 33 | 32 | 0 | 1 | 0.04s |
+| Windows focused junction test | 1 | 1 | 0 | 0 | 0.68s |
+| Windows full suite | 33 | 27 | 0 | 6 | 0.44s |
+
+The native junction test verified exclusion of external junction contents, rejection of junction roots and junction ancestors, and preservation of the target document during cleanup. Native junction verification is complete for this tested configuration.
+
+All six Windows skips encountered `WinError 1314: A required privilege is not held by the client` while creating symbolic links:
+
+1. `test_is_redirected_detects_symbolic_link`
+2. `test_skips_external_symbolic_links`
+3. `test_rejects_symbolic_link_root`
+4. `test_rejects_linked_root_ancestor`
+5. `test_skips_broken_symbolic_link`
+6. `test_revalidates_queued_directory[symlink]`
+
+These are environment restrictions, neither passed tests nor implementation failures. Windows symbolic link behavior remains incompletely verified. Across the two operating systems, all 33 unique collected cases passed on at least one OS; this does not establish complete cross-platform security verification or 100% code coverage.
+
+**Checkpoint state:** Implementation and Ubuntu verification complete; native Windows junction verification complete, symbolic link limitation recorded. Implementation committed and pushed. Documentation checkpoint in progress; pull request, teammate review and merge pending. Document extraction is Member 1's upcoming work, not a completed implementation or an assumed new GitHub issue. This entry references the implementation commit; no documentation commit hash exists yet. The platform results above are developer-supplied verification evidence, not reruns during this documentation-only session.

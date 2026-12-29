@@ -2,7 +2,7 @@
 
 > Revision 0.1 | Proposed for team review | SWE 4506 — Design Project I
 
-Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md). This document defines logical module boundaries, responsibilities, interfaces and verification obligations. It is not an implementation report or a commitment to deliver every feature in Version 1.0. The team has selected the Python `src/` layout for development.
+Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md). This document defines logical module boundaries, responsibilities, interfaces and verification obligations. Except for the explicitly labeled Issue #4 checkpoint below, it describes target design rather than implemented interfaces; it is not a commitment to deliver every feature in Version 1.0. The team has selected the Python `src/` layout for development.
 
 ## 1. Module map
 
@@ -54,7 +54,7 @@ This is a family-level allocation, not exhaustive traceability. FR_46 is superse
 
 ## 3. Module specifications
 
-All interface signatures below are illustrative Python-style contracts, not committed class definitions. Each module exposes a small public interface (for example `service.py` or a package export); callers do not import private helpers or directly edit another module's tables. Resource references and caller context must be resolved and checked by trusted code, not accepted as authority from clients.
+Interface signatures below are illustrative Python-style contracts unless explicitly labeled as implemented in the Issue #4 checkpoint. Each module exposes a small public interface (for example `service.py` or a package export); callers do not import private helpers or directly edit another module's tables. Resource references and caller context must be resolved and checked by trusted code, not accepted as authority from clients.
 
 ### MOD-01 — Presentation and interaction
 
@@ -76,6 +76,46 @@ All interface signatures below are illustrative Python-style contracts, not comm
 - **Data ownership:** documents, chunks, OCR regions, extraction revisions and index manifest. Keep text/vector revisions consistent, exclude revoked sources immediately, mark disconnected sources unavailable rather than deleted.
 - **Technical direction:** SQLite FTS5/BM25, multilingual E5-small, NumPy cosine, reciprocal rank fusion, local Tesseract. Index supported TXT/CSV/DOCX/PDF/PNG/JPEG and local HTML where supported; use OCR on pages without usable native text. Return locations, status and evidence, not just filenames. General pictorial search is outside the contract.
 - **Verification:** native and OCR retrieval fixtures, ambiguous candidate handling, revoked scopes, changed/deleted/disconnected sources, encrypted/corrupt inputs and rank/evidence evaluation. Consequential low-confidence OCR requires confirmation; Bengali support remains an evaluation question.
+
+#### Implemented discovery checkpoint — Issue #4
+
+At `7a038c9` on `feature/4-source-scanner` (not merged), the package is:
+
+```text
+src/aether/modules/retrieval/
+├── __init__.py
+├── models.py
+├── path_safety.py
+└── scanner.py
+```
+
+| File | Implemented responsibility |
+|---|---|
+| `models.py` | Internal discovery dataclasses: `FileRecord`, `ScanError`, `ScanResult` |
+| `path_safety.py` | Filesystem path checks and validation helpers |
+| `scanner.py` | Traversal, discovery coordination, format filtering, metadata collection and error reporting |
+
+Public discovery entry point:
+
+```python
+from aether.modules.retrieval.scanner import scan_directory
+
+# Implemented signature (body omitted):
+def scan_directory(directory: Path) -> ScanResult:
+    ...
+```
+
+The scanner recursively discovers files through iterative depth-first traversal. TXT, CSV, DOCX and PDF extensions match case-insensitively. `FileRecord` contains an absolute resolved `path`, normalized `extension`, `size_bytes` and nanosecond modification timestamp `modified_ns`. `ScanError` holds `path`, `error_type` and `message`; each `ScanResult` has independent `files` and `errors` lists.
+
+Root validation rejects explicit parent traversal, linked roots and linked root ancestors, missing roots and non-directory roots. Discovery excludes symbolic links and conservatively rejects Windows reparse-point flags visible in metadata. Resolved paths are checked against the root and for location changes. Queued directories are revalidated before enumeration, including an explicit directory type check. Recoverable entry and directory failures are reported while discovery continues elsewhere; invalid roots raise rather than producing a successful empty scan. Automated regression tests cover discovery, metadata, boundary checks, queued-path changes, recovery and result independence; exact platform evidence is in [journal.md](../journal.md).
+
+**Scope and remaining limitations**
+
+- The caller must establish authorization before scanning. MOD-06 authorization, grants, revocation and resource identity integration remain future work. A path, `FileRecord` or `ScanResult` does not confer authorization; these internal structures do not replace shared `SourceRef`, `SearchResult` or authorization contracts.
+- Path-based checks are not a complete production security boundary. TOCTOU races remain possible: concurrent path replacement can occur between validation and use. Hard links, mount points and filesystem aliases require further policy and identity considerations.
+- Python Windows `lstat` behavior varies across reparse-point categories. Cloud-backed and redirected folders need representative testing. Native junction verification passed for the tested Windows configuration; Windows symbolic link tests were skipped because of privilege restrictions, so their Windows behavior is not fully verified.
+- Future index refresh must distinguish intentionally skipped entries, inaccessible sources and confirmed deletions. Absence from one scan is not sufficient proof of deletion; the current result is not a deletion inventory.
+- Issue #4 does not read document contents, perform OCR, create search indexes, generate embeddings or execute search queries. Document extraction and indexing are not implemented here. Broader format support and retrieval interfaces above remain target design.
 
 ### MOD-03 — Planning
 
@@ -273,4 +313,4 @@ Follow unit, contract, integration and acceptance tests. Mandatory authorization
 - Model selection, hardware budgets, supported app versions, OCR thresholds, retention, routine deletion and spreadsheet export policies require evaluation or stakeholder decision.
 - `src/` is the accepted development layout; any course-specific submission packaging remains a separate question.
 - Basis: Aether Requirements Baseline Draft 1.1 (simplified working copy), [ARCHITECTURE.md](ARCHITECTURE.md), Aether AI Development Context v1.5 (command lifecycle, retrieval, capability contracts, adapter rules and local integration).
-- No implementation or acceptance test is claimed complete. Update this document when contracts or ownership change; record rationale and affected requirements/tests.
+- Implementation evidence is limited to the Issue #4 discovery checkpoint above; the broader integration and acceptance plan remains proposed. Update this document when contracts or ownership change; record rationale and affected requirements/tests.

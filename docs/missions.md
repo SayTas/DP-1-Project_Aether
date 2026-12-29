@@ -65,7 +65,7 @@ The desktop cases were informed by the public [Windows-Use releases](https://git
 
 ## Mission — Shared Python development environment
 
-**Status** — In progress. **Owner** — Ayman (Member 1 — Search & Retrieval).
+**Status** — Merged through PR #3 at `c068a28`; post-merge Ubuntu verification complete. **Owner** — Ayman (Member 1 — Search & Retrieval).
 
 **Issue** — [GitHub #2](https://github.com/SayTas/DP-1-Project_Aether/issues/2).
 
@@ -89,10 +89,35 @@ The desktop cases were informed by the public [Windows-Use releases](https://git
 - [x] Pass both environment smoke tests on Windows.
 - [x] Confirm team agreement on Python 3.12 and uv.
 - [x] Update the handoff and journal with verification evidence.
-- [ ] Finish merging `origin/main` into the feature branch and repeat the locked setup and tests on Ubuntu.
-- [ ] Submit the pull request and obtain teammate review.
-- [ ] Merge Issue #2 into `main`.
+- [x] Integrate `origin/main` into the feature branch.
+- [x] Submit PR #3; merged into `main` at `c068a28`.
+- [x] Independently update merged `main` on Ubuntu and repeat locked setup and both environment tests.
+
+Automatic closure of Issue #2 and separate review approval details are not confirmed by the available evidence.
 
 **Verification** — Python 3.12.16, uv 0.14.0 and pytest 9.2.0. Before the merge, `uv sync --locked` succeeded and `uv run --locked pytest -v` reported two passing tests on Ubuntu (Lenovo LOQ, 0.01–0.02s) and native Windows 11 (0.31s).
 
-**Commits** — `77e0774` (initial configuration) and `7df8719` (smoke tests and setup documentation).
+**Commits** — `77e0774` (initial configuration), `7df8719` (smoke tests and setup documentation), `c068a28` (PR #3 merge). Post-merge Ubuntu commands and evidence are in [journal.md](journal.md).
+
+
+## Mission — Authorized source discovery and scanning
+
+**Status** — Implementation complete and pushed; documentation checkpoint in progress; pull request, teammate review and merge pending.
+
+**Owner** — Ayman (Member 1 — MOD-02 Search & Retrieval).
+
+**Issue** — [GitHub #4](https://github.com/SayTas/DP-1-Project_Aether/issues/4). **Branch** — `feature/4-source-scanner`. **Implementation** — `7a038c9`.
+
+- [x] Implement metadata-only discovery, validation and recoverable failure reporting.
+- [x] Separate internal models, path checks and traversal; configure editable src-layout packaging.
+- [x] Complete automated regression tests and independent Ubuntu verification.
+- [x] Verify native Windows junction behavior in the separate Windows clone.
+- [x] Record the Windows symbolic link privilege limitation.
+- [x] Commit and push the implementation; verify matching local and remote hashes.
+- [ ] Finish and review this documentation checkpoint.
+- [ ] Open the pull request and obtain teammate review.
+- [ ] Merge into `main`.
+
+**Verification** — Ubuntu: 32 passed, 1 skipped; Windows: 27 passed, 6 skipped, plus focused junction run: 1 passed. No failures. See [journal.md](journal.md) for exact environments, commands and skip reasons, and [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) for remaining boundaries.
+
+**Upcoming Member 1 work** — Document extraction; planned, with no new GitHub issue or implementation claimed. Scanner records do not confer authorization, and indexing is outside Issue #4.
