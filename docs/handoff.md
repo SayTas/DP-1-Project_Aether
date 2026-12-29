@@ -1,11 +1,15 @@
 # Aether — Handoff
 
-## Current checkpoint — 2026-12-28
+## Current checkpoint — Ayman — 2026-12-29
 
-- **Command UI.** The HTML, CSS, and JavaScript prototype is in `frontend/prototype/`. The command input and glass controls were checked manually in Helium using the preview URL. The four UI files were committed as `161e1e8` and pushed to `origin/main`.
-- **Shared Python setup.** `feature/2-python-environment` defines Python 3.12, uses `uv` to lock dependencies, and adds Python-version and SQLite FTS5 smoke tests. The team agreed on Python 3.12 and uv. Locked setup and both tests passed on Ubuntu and native Windows 11 before the merge.
-- **Desktop integration.** PySide6 is the intended desktop toolkit. The next UI experiment is to load the existing web prototype in a small PySide6 window and verify the glass rendering and controls there.
-- **Next checkpoint.** The merge of `origin/main` into the Issue #2 branch is in progress. Finish the merge and repeat the locked checks on Ubuntu before opening the pull request.
+- **Owner / scope.** Ayman, Member 1 — MOD-02 Search & Retrieval; Issue #4, authorized source discovery and file scanning.
+- **Git anchor.** `feature/4-source-scanner` at `7a038c9` (`7a038c9c792549a9a35d0d9e105fb59e4f14bc08`). Implementation committed and pushed to `origin/feature/4-source-scanner`; local and remote hashes matched and the Ubuntu working tree was clean before this documentation checkpoint.
+- **Implementation.** Discovery is complete, with internal models and path checks separated from traversal. See [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) and [decisions](decisions.md). Caller authorization is required; MOD-06 integration, extraction and indexing remain future work.
+- **Verification.** Ubuntu: 32 passed, 0 failed, 1 native-junction test skipped. Native Windows 11: focused junction test passed; full suite 27 passed, 0 failed, 6 symbolic link tests skipped due to WinError 1314. Junction verification is complete for the tested configuration; Windows symbolic link verification remains limited. All 33 unique cases passed on at least one OS. Exact commands, environments and skips are in [journal.md](journal.md).
+- **Previous checkpoint reconciled.** Issue #2 was merged through PR #3 at `c068a28`. The developer independently updated `main`, ran locked setup and passed both environment tests on Ubuntu. Earlier entries below describe their historical state; automatic issue closure is not confirmed.
+- **Current task state.** Documentation checkpoint in progress. Issue #4 pull request, teammate review and merge into `main` remain pending; the issue is not recorded as closed or merged.
+- **Resume point.** Review the documentation diff and include the checkpoint in the normal Git workflow when authorized. Then prepare the Issue #4 pull request and obtain teammate review before merge. Document extraction is Member 1's next planned implementation task; no new GitHub issue is assumed.
+- **Other work.** Command UI prototype `161e1e8` remains the browser-verified baseline; PySide6 desktop integration is planned.
 
 ---
 

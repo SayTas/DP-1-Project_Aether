@@ -34,3 +34,14 @@ Use a dated title and record **Decision**, **Alternatives considered**, **Why**,
 - **Status** — Active. Team agreement confirmed by Ayman.
 - **Issue** — #2.
 - **Commit** — `77e0774` (initial configuration).
+
+
+## 2026-12-29 · Separate discovery coordination, records and path checks
+
+- **Decision** — Implement Issue #4 in `src/aether/modules/retrieval/` using `scanner.py` for discovery coordination, `models.py` for internal dataclasses and `path_safety.py` for filesystem validation. Use setuptools src-layout discovery and editable installation. Keep the format policy in `scanner.py` while it has one consumer.
+- **Alternatives considered** — For this checkpoint assessment: retaining the combined scanner or adding traversal Strategy, Factory, Repository and inheritance layers. This comparison explains the implemented structure; it does not assert a separate historical team deliberation.
+- **Why** — Single Responsibility Principle and Separation of Concerns isolate reasons to change. DRY centralizes repeated path checks. Function composition and guard clauses preserve KISS and YAGNI for one traversal implementation, supporting high cohesion and low coupling without speculative abstractions.
+- **Consequence** — The final scanner has 104 lines, with 31 in `models.py` and 70 in `path_safety.py`; reduced scanner length alone does not prove quality. Internal `FileRecord`, `ScanError` and `ScanResult` do not replace shared `SourceRef`, `SearchResult` or authorization contracts. Caller authorization remains required; MOD-06 integration and resource identity policy are future work. See [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) for scope and security limitations.
+- **Verification** — Automated regression evidence at `7a038c9`: Ubuntu 32 passed / 1 skipped; native Windows 27 passed / 6 symbolic link privilege skips, with the focused junction test passing. See [journal.md](journal.md) for exact commands and limitations.
+- **Status** — Implemented on `feature/4-source-scanner`, committed and pushed; pull request, teammate review and merge pending. This records the implemented local decision, not new agreement on shared contracts.
+- **Issue / commit** — #4 / `7a038c9`.

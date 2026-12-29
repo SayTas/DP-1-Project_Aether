@@ -2,7 +2,7 @@
 
 > Revision 0.1 | Proposed for team review | SWE 4506 — Design Project I
 
-Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [MODULE_DESIGN.md](MODULE_DESIGN.md). Aether follows a modular monolith with hexagonal boundaries and a microkernel-style execution subsystem. This document selects patterns that solve concrete problems in that architecture; it does not require a separate class for every pattern. All diagrams and names are design sketches, not implemented code.
+Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [MODULE_DESIGN.md](MODULE_DESIGN.md). Aether follows a modular monolith with hexagonal boundaries and a microkernel-style execution subsystem. This document selects patterns that solve concrete problems in that architecture; it does not require a separate class for every pattern. The diagrams and pattern participants are design sketches. The explicitly labeled Issue #4 checkpoint below records the implemented scanner structure.
 
 ## 1. Pattern selection
 
@@ -22,6 +22,14 @@ Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [MODULE_DESIGN.md](MODULE_DE
 | Composite, Builder, Template Method, Decorator, Proxy, Specification | Optional | More complex behavior where warranted | Conditional; not required by initial skeleton |
 
 Registry, Repository, Simple Factory, Dependency Injection, Specification and a finite-state machine are useful techniques but not additional GoF patterns. Adoption phases describe abstractions, not postponement of security or release priorities.
+
+### Implemented scanner principles — Issue #4
+
+At `7a038c9`, the scanner uses function composition and guard clauses: traversal calls focused validation and entry-processing helpers, and early rejection keeps invalid paths out of later processing. The Single Responsibility Principle and Separation of Concerns separate discovery records (`models.py`), filesystem checks (`path_safety.py`) and traversal coordination (`scanner.py`). Shared redirection and resolved-path checks apply DRY; keeping related checks together supports high cohesion, while small helper interfaces keep coupling low.
+
+KISS and YAGNI favor ordinary functions for the current single traversal implementation. No Strategy, Factory, Repository or unnecessary inheritance was introduced for the scanner. The format policy remains in `scanner.py` because it has one consumer; proposed future search strategies do not require a traversal strategy today.
+
+The original scanner was 206 lines before refactoring; the final scanner is 104 lines, with 31 in `models.py` and 70 in `path_safety.py`. These counts describe redistribution of responsibilities, not proof of improved software quality. Focused responsibilities and regression evidence support the rationale. See [decisions](../decisions.md) and [module design](MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4).
 
 ## 2. Command — uniform capability execution
 
@@ -371,7 +379,7 @@ The mappings are not exclusive. Architectural dependency boundaries apply across
 | Reuse and clients | Routine repository, facade, observer | Versioned replay, status and cancellation through common use cases |
 | Expansion | Additional patterns only where justified | Individual contract and acceptance evidence |
 
-Mandatory safeguards apply from the first executable slice. Tests should check behavior, not merely class names or pattern counts. Use unit tests for pure logic, contract tests for capability and adapter interfaces, integration tests for persistence and execution, and Windows acceptance tests for actual user outcomes. No tests or implementation are claimed complete.
+Mandatory safeguards apply from the first executable slice. Tests should check behavior, not merely class names or pattern counts. Use unit tests for pure logic, contract tests for capability and adapter interfaces, integration tests for persistence and execution, and Windows acceptance tests for actual user outcomes. The Issue #4 scanner checkpoint above has implementation and regression evidence in [journal.md](../journal.md); completion of the broader pattern adoption and integration plan is not claimed.
 
 ## 15. References and change control
 

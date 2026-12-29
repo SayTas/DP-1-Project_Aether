@@ -31,11 +31,11 @@ The repository contains the Command UI prototype under `frontend/prototype/`. De
 
 These responsibilities describe the intended modules. The Command UI exists under `frontend/prototype/` and currently simulates execution. Earlier standalone CLI demonstrations are evidence for the operations tested there. Use [handoff.md](handoff.md) to check which capabilities are connected to the repository UI.
 
-As modules land, add the actual path, purpose, inputs, outputs, dependencies, main entry point, and evidence for supported behavior. Link to the relevant decision or mission and record compatibility constraints a future edit needs to preserve.
+Implemented MOD-02 discovery lives in `src/aether/modules/retrieval/`. Its entry point is `scanner.scan_directory(directory: Path) -> ScanResult`, using Python standard-library filesystem operations and internal metadata records. Issue #4 at `7a038c9` discovers TXT, CSV, DOCX and PDF files under a caller-authorized root; it does not read document contents, perform OCR, create indexes, generate embeddings or execute search queries. See [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) for package responsibilities and limitations, [decisions.md](decisions.md) for rationale and [journal.md](journal.md) for cross-platform evidence. The implementation is committed and pushed; review and merge remain pending.
 
 ## 5. Development and build instructions
 
-For the current docs phase, run Git commands from the repository root in the stated shell. Once the app skeleton lands, add the verified Windows setup, run and test commands here. Record required app versions and the Windows environment used for each integration check.
+Use [development-setup.md](development-setup.md) for Python 3.12, uv locked setup and test commands on Linux and Windows. Maintain separate clones and virtual environments; synchronize committed changes through GitHub. Record the environment and commit for each integration check.
 
 ## 6. Engineering practices
 

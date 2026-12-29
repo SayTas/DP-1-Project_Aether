@@ -65,11 +65,7 @@ git clone https://github.com/SayTas/DP-1-Project_Aether.git
 cd DP-1-Project_Aether
 ```
 
-To test Issue #2 before it merges into `main`, switch to the feature branch in the new clone before setting up Python.
-
-```bash
-git switch feature/2-python-environment
-```
+Issue #2 is available on `main` through PR #3 (`c068a28`). Issue #4 scanner verification is anchored to `7a038c9` on `feature/4-source-scanner`, pending review and merge. Check branch and working-tree state before selecting the task branch.
 
 ## 5. Set Up the Python Environment
 
@@ -80,7 +76,7 @@ uv python install 3.12
 uv sync --locked
 ```
 
-uv creates a local virtual environment using the project's dependency configuration and lockfile.
+uv creates a local virtual environment using the project's dependency configuration and lockfile. On the Issue #4 branch, setuptools discovers packages under `src/` and uv installs Aether as an editable package.
 
 Do not modify or replace the operating system's existing Python installation.
 
@@ -97,7 +93,7 @@ The expected version is Python 3.12.x.
 Run the environment smoke tests:
 
 ```bash
-uv run --locked pytest -v
+uv run --locked pytest -v tests/test_environment.py
 ```
 
 Expected results:
@@ -174,7 +170,9 @@ uv run --locked pytest -v
 
 Locked setup succeeded and both `test_python_version` and `test_sqlite_fts5_available` passed. The Windows working tree remained clean.
 
-Final Ubuntu verification is pending after the current merge of `origin/main` into the feature branch.
+After PR #3 merged at `c068a28`, the developer independently ran `git switch main`, `git pull --ff-only origin main`, `uv sync --locked` and `uv run --locked pytest -v` on Ubuntu: both environment tests passed.
+
+For the Issue #4 regression suite at `7a038c9`, run `uv run --locked pytest -v -rs`; for native junction verification, run `uv run --locked pytest -v -rs tests/test_scanner_windows.py` on Windows. The recorded results are Ubuntu 32 passed / 1 skipped and Windows 27 passed / 6 skipped, with the focused Windows test passing. Windows symbolic link creation was restricted by WinError 1314; skips are neither passes nor implementation failures. See [journal.md](journal.md) for the complete evidence.
 
 ## 11. Related Documentation
 
