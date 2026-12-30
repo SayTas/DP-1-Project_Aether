@@ -31,7 +31,9 @@ The repository contains the Command UI prototype under `frontend/prototype/`. De
 
 These responsibilities describe the intended modules. The Command UI exists under `frontend/prototype/` and currently simulates execution. Earlier standalone CLI demonstrations are evidence for the operations tested there. Use [handoff.md](handoff.md) to check which capabilities are connected to the repository UI.
 
-Implemented MOD-02 discovery lives in `src/aether/modules/retrieval/`. Its entry point is `scanner.scan_directory(directory: Path) -> ScanResult`, using Python standard-library filesystem operations and internal metadata records. Issue #4 at `7a038c9` discovers TXT, CSV, DOCX and PDF files under a caller-authorized root; it does not read document contents, perform OCR, create indexes, generate embeddings or execute search queries. See [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) for package responsibilities and limitations, [decisions.md](decisions.md) for rationale and [journal.md](journal.md) for cross-platform evidence. The implementation is committed and pushed; review and merge remain pending.
+Implemented MOD-02 code lives in `src/aether/modules/retrieval/`. Issue #4 provides metadata discovery for TXT, CSV, DOCX and PDF through `scanner.scan_directory(directory: Path) -> ScanResult`. PR #5 merged the scanner into `main` at `bddd9d9`.
+
+Issue #6 adds native text extraction for those formats on `feature/6-document-extraction`. Use `extraction.composition.create_default_service()` and call `extract(source, approved_root)` with a discovered record and a caller-authorized root. The service returns native text with source locations, structured CSV and DOCX cells, extraction status, PDF OCR candidates and classified errors where applicable. MOD-06 integration, OCR, indexing and search remain future work. See [module design](architecture/MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6), [decisions.md](decisions.md) and [handoff.md](handoff.md).
 
 ## 5. Development and build instructions
 

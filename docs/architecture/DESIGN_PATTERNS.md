@@ -2,7 +2,7 @@
 
 > Revision 0.1 | Proposed for team review | SWE 4506 — Design Project I
 
-Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [MODULE_DESIGN.md](MODULE_DESIGN.md). Aether follows a modular monolith with hexagonal boundaries and a microkernel-style execution subsystem. This document selects patterns that solve concrete problems in that architecture; it does not require a separate class for every pattern. The diagrams and pattern participants are design sketches. The explicitly labeled Issue #4 checkpoint below records the implemented scanner structure.
+Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [MODULE_DESIGN.md](MODULE_DESIGN.md). Aether follows a modular monolith with hexagonal boundaries and a microkernel-style execution subsystem. This document selects patterns that solve concrete problems in that architecture; it does not require a separate class for every pattern. The diagrams and pattern participants are design sketches. The labeled Issue #4 and Issue #6 checkpoints record the implemented retrieval structure.
 
 ## 1. Pattern selection
 
@@ -27,9 +27,13 @@ Registry, Repository, Simple Factory, Dependency Injection, Specification and a 
 
 At `7a038c9`, the scanner uses function composition and guard clauses: traversal calls focused validation and entry-processing helpers, and early rejection keeps invalid paths out of later processing. The Single Responsibility Principle and Separation of Concerns separate discovery records (`models.py`), filesystem checks (`path_safety.py`) and traversal coordination (`scanner.py`). Shared redirection and resolved-path checks apply DRY; keeping related checks together supports high cohesion, while small helper interfaces keep coupling low.
 
-KISS and YAGNI favor ordinary functions for the current single traversal implementation. No Strategy, Factory, Repository or unnecessary inheritance was introduced for the scanner. The format policy remains in `scanner.py` because it has one consumer; proposed future search strategies do not require a traversal strategy today.
+KISS and YAGNI favor ordinary functions for the current single traversal implementation. No Strategy, Factory, Repository or unnecessary inheritance was introduced for the scanner. At that checkpoint, the format policy lived in `scanner.py` with one consumer. Issue #6 shares the suffix definitions with extractor composition. Discovery still uses one traversal implementation.
 
 The original scanner was 206 lines before refactoring; the final scanner is 104 lines, with 31 in `models.py` and 70 in `path_safety.py`. These counts describe redistribution of responsibilities, not proof of improved software quality. Focused responsibilities and regression evidence support the rationale. See [decisions](../decisions.md) and [module design](MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4).
+
+### Implemented extraction patterns — Issue #6
+
+At `5f2b895`, the stream-based `Extractor` Protocol is the Strategy contract. Each strategy handles its parser and format conventions. `ExtractorRegistry` maps normalized suffixes to those strategies. `ExtractionService` coordinates validation, owns the binary handle, enforces the input budget and checks for stale sources before returning results. Default composition registers the built-ins explicitly and shares immutable limits across the service and strategies. This keeps format-specific changes local and gives each parser the same source lifecycle. See [module design](MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [decisions.md](../decisions.md).
 
 ## 2. Command — uniform capability execution
 
@@ -379,7 +383,7 @@ The mappings are not exclusive. Architectural dependency boundaries apply across
 | Reuse and clients | Routine repository, facade, observer | Versioned replay, status and cancellation through common use cases |
 | Expansion | Additional patterns only where justified | Individual contract and acceptance evidence |
 
-Mandatory safeguards apply from the first executable slice. Tests should check behavior, not merely class names or pattern counts. Use unit tests for pure logic, contract tests for capability and adapter interfaces, integration tests for persistence and execution, and Windows acceptance tests for actual user outcomes. The Issue #4 scanner checkpoint above has implementation and regression evidence in [journal.md](../journal.md); completion of the broader pattern adoption and integration plan is not claimed.
+Mandatory safeguards apply from the first executable slice. Tests should check behavior, not merely class names or pattern counts. Use unit tests for pure logic, contract tests for capability and adapter interfaces, integration tests for persistence and execution, and Windows acceptance tests for actual user outcomes. The Issue #4 scanner and Issue #6 extraction checkpoints have implementation and regression evidence in [journal.md](../journal.md). Broader pattern adoption and integration remain proposed.
 
 ## 15. References and change control
 

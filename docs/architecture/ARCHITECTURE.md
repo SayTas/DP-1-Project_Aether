@@ -2,7 +2,7 @@
 
 **Status:** Proposed design for team review · **Revision:** 0.1 · **Course:** SWE 4506, Design Project I
 
-This document describes the target architecture, with the implemented Issue #4 discovery checkpoint distinguished below; it is not a report of a complete system or a frozen Version 1.0 feature list. The requirements baseline remains the authority for product obligations; the v1.5 AI Development Context supplies technical constraints. Core, pilot and future classifications do not determine release inclusion by themselves.
+This document describes the target architecture and labels the implemented MOD-02 discovery and extraction checkpoints separately. The requirements baseline remains the authority for product obligations; the v1.5 AI Development Context supplies technical constraints. Core, pilot and future classifications do not determine release inclusion by themselves.
 
 ## 1. Architectural decision
 
@@ -244,11 +244,11 @@ DP-1-Project_Aether/
 
 Python packages include `__init__.py` as appropriate. `bootstrap.py` is the composition root. Do not commit credentials, models, private indexes, user files, logs or local runtime data. Store local application data under an appropriate Windows user-specific directory such as `%LOCALAPPDATA%/Aether/`; use secure credential storage. User documents go to authorized destinations. Use synthetic fixtures in Git.
 
-### Implemented subset — Issue #4 at `7a038c9`
+### Implemented subset — MOD-02 discovery and extraction
 
-The Python src-layout package is configured for editable installation through setuptools. `src/aether/modules/retrieval/` currently contains discovery coordination in `scanner.py`, internal records in `models.py` and filesystem validation helpers in `path_safety.py`. This subset uses standard-library filesystem operations; the larger tree above remains proposed. See [module design](MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) for the implemented entry point, scope and security limitations, and [decision log](../decisions.md) for refactoring rationale.
+The Python src-layout package is configured for editable installation through setuptools. Issue #4 introduced standard-library discovery coordination, internal metadata records and filesystem validation in `src/aether/modules/retrieval/`. The scanner implementation at `7a038c9` merged through PR #5 at `bddd9d9`. See [module design](MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4).
 
-Caller-established authorization is a precondition; MOD-06 integration is pending. Internal discovery records do not replace shared resource or search contracts. The path checks do not establish a complete production security boundary. Extraction, OCR, indexing, embeddings and query execution remain outside this checkpoint. The implementation is committed and pushed, with Ubuntu and native Windows junction evidence recorded in [journal.md](../journal.md); review and merge remain pending.
+Issue #6 at `5f2b895` adds native TXT, CSV, DOCX and PDF extraction under `retrieval/extraction/`. The extraction service validates discovered sources and dispatches one owned stream through a suffix registry to a format strategy. Its internal results carry text, locations, structured cells, status, errors and PDF OCR candidate locations. Caller authorization remains a precondition, and MOD-06 integration, OCR and downstream search work remain future work. Extraction is verified on Ubuntu and native Windows on the feature branch. See [module design](MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [journal.md](../journal.md).
 
 ## 8. Technical mapping and data
 

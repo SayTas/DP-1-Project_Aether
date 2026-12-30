@@ -65,7 +65,7 @@ git clone https://github.com/SayTas/DP-1-Project_Aether.git
 cd DP-1-Project_Aether
 ```
 
-Issue #2 is available on `main` through PR #3 (`c068a28`). Issue #4 scanner verification is anchored to `7a038c9` on `feature/4-source-scanner`, pending review and merge. Check branch and working-tree state before selecting the task branch.
+Issue #2 is available on `main` through PR #3 (`c068a28`). The Issue #4 scanner merged through PR #5 (`bddd9d9`). Issue #6 extraction verification is anchored to `5f2b895` on `feature/6-document-extraction`. Check branch and working-tree state before selecting the task branch.
 
 ## 5. Set Up the Python Environment
 
@@ -76,7 +76,7 @@ uv python install 3.12
 uv sync --locked
 ```
 
-uv creates a local virtual environment using the project's dependency configuration and lockfile. On the Issue #4 branch, setuptools discovers packages under `src/` and uv installs Aether as an editable package.
+uv creates a local virtual environment using the project's dependency configuration and lockfile. Setuptools discovers packages under `src/` and uv installs Aether as an editable package. At the Issue #6 implementation commit, `uv sync --locked` uses python-docx 1.2.0, pypdf 7.4.2 and lxml 6.2.1 from `uv.lock`.
 
 Do not modify or replace the operating system's existing Python installation.
 
@@ -173,6 +173,23 @@ Locked setup succeeded and both `test_python_version` and `test_sqlite_fts5_avai
 After PR #3 merged at `c068a28`, the developer independently ran `git switch main`, `git pull --ff-only origin main`, `uv sync --locked` and `uv run --locked pytest -v` on Ubuntu: both environment tests passed.
 
 For the Issue #4 regression suite at `7a038c9`, run `uv run --locked pytest -v -rs`; for native junction verification, run `uv run --locked pytest -v -rs tests/test_scanner_windows.py` on Windows. The recorded results are Ubuntu 32 passed / 1 skipped and Windows 27 passed / 6 skipped, with the focused Windows test passing. Windows symbolic link creation was restricted by WinError 1314; skips are neither passes nor implementation failures. See [journal.md](journal.md) for the complete evidence.
+
+### Native extraction verification — Issue #6
+
+At `5f2b89571c246687ec5cb8a3c26ae4ef4974b59f`, Python 3.12.16 was verified on Ubuntu and in a separate native Windows 11 virtual environment. To reproduce the full suite with skip reasons and check the lockfile offline from a prepared environment:
+
+```bash
+uv run --locked pytest -v -rs
+uv lock --check --offline
+```
+
+On native Windows, run the acceptance files together:
+
+```powershell
+uv run --locked pytest -v -rs tests/test_extraction_windows.py tests/test_scanner_windows.py
+```
+
+Ubuntu passed the offline lock check and reported 231 passed and 7 Windows-only skips. Native Windows passed locked sync with uv 0.14.0, reported 229 passed and 9 symbolic-link privilege skips, and passed all seven focused acceptance cases without elevation or Developer Mode. Each full run collected 238 tests with zero failures. See [journal.md](journal.md) for build, timings and skip details.
 
 ## 11. Related Documentation
 

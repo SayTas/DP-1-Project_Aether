@@ -43,5 +43,23 @@ Use a dated title and record **Decision**, **Alternatives considered**, **Why**,
 - **Why** — Single Responsibility Principle and Separation of Concerns isolate reasons to change. DRY centralizes repeated path checks. Function composition and guard clauses preserve KISS and YAGNI for one traversal implementation, supporting high cohesion and low coupling without speculative abstractions.
 - **Consequence** — The final scanner has 104 lines, with 31 in `models.py` and 70 in `path_safety.py`; reduced scanner length alone does not prove quality. Internal `FileRecord`, `ScanError` and `ScanResult` do not replace shared `SourceRef`, `SearchResult` or authorization contracts. Caller authorization remains required; MOD-06 integration and resource identity policy are future work. See [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) for scope and security limitations.
 - **Verification** — Automated regression evidence at `7a038c9`: Ubuntu 32 passed / 1 skipped; native Windows 27 passed / 6 symbolic link privilege skips, with the focused junction test passing. See [journal.md](journal.md) for exact commands and limitations.
-- **Status** — Implemented on `feature/4-source-scanner`, committed and pushed; pull request, teammate review and merge pending. This records the implemented local decision, not new agreement on shared contracts.
+- **Status** — Implemented and merged through PR #5 at `bddd9d9`. Issue #6 supersedes the scanner-local extension list by sharing `NativeDocumentFormat` with extractor composition.
 - **Issue / commit** — #4 / `7a038c9`.
+
+
+## 2026-12-31 · Separate extraction strategies, registry and service
+
+- **Decision** — Use a stream-based `Extractor` Protocol for format-specific parsing, an explicit registry for normalized suffix lookup, and an `ExtractionService` for validation, stream ownership and dispatch. The default composition shares one immutable `ExtractionLimits` across the service and strategies.
+- **Supersedes** — The scanner-local format policy from the Issue #4 decision. Discovery and default extractor composition now share `NativeDocumentFormat`.
+- **Alternatives considered** — A format switch in the coordinator, extractor-owned pathname opens, and separate limit configurations. These comparison points explain the implemented design.
+- **Why** — Separating Strategy, Registry and Service isolates parser changes from routing and source checks. One handle lets the service bracket parsing with pathname and handle checks, close the file on exit and discard results from a stale source. Shared inclusive budgets keep input and parser-specific limits configurable through one composition argument.
+- **Consequence** — Caller-established authorization remains a precondition and MOD-06 integration is deferred. Checks mitigate filesystem races. The limits are provisional engineering defaults. Parser process isolation remains deferred.
+- **Status / issue / commit** — Implemented and cross-platform verified for #6 at `5f2b895`. See [module design](architecture/MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [journal.md](journal.md).
+
+## 2026-12-31 · Preserve extraction outcomes and parser diagnostics
+
+- **Decision** — Return immutable result records with stable error categories, separate diagnostic names and messages, and explicit extractor versions. Report PDF OCR candidate pages separately from extracted blocks. Keep usable results from other PDF pages after a classified page-level failure, and discard document output on document-wide resource failure or stale-source rejection.
+- **Alternatives considered** — Exposing parser exception names as the outcome contract, a single success flag, and applying the same failure scope to every PDF resource limit.
+- **Why** — Stable kinds let callers handle outcomes independently of parser exception classes. A strategy version identifies the behavior that was attempted, including a dispatched failure. OCR candidate locations preserve evidence for a later recognition stage. Page-scoped failures preserve independent page results, while crossing a document budget invalidates the accumulated output.
+- **Consequence** — OCR candidates indicate invoked image content on pages without usable native text. Recognition is a later step. Callers inspect `ocr_locations` even when the overall result is `failed`. Pre-dispatch results have no extractor version. See [module design](architecture/MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) for status precedence.
+- **Status / issue / commit** — Implemented and cross-platform verified for #6 at `5f2b895`.

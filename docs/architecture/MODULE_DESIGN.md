@@ -2,7 +2,7 @@
 
 > Revision 0.1 | Proposed for team review | SWE 4506 — Design Project I
 
-Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md). This document defines logical module boundaries, responsibilities, interfaces and verification obligations. Except for the explicitly labeled Issue #4 checkpoint below, it describes target design rather than implemented interfaces; it is not a commitment to deliver every feature in Version 1.0. The team has selected the Python `src/` layout for development.
+Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md). This document defines logical module boundaries, responsibilities, interfaces and verification obligations. It describes target design and separately labels the implemented Issue #4 and Issue #6 checkpoints. The team has selected the Python `src/` layout for development.
 
 ## 1. Module map
 
@@ -54,7 +54,7 @@ This is a family-level allocation, not exhaustive traceability. FR_46 is superse
 
 ## 3. Module specifications
 
-Interface signatures below are illustrative Python-style contracts unless explicitly labeled as implemented in the Issue #4 checkpoint. Each module exposes a small public interface (for example `service.py` or a package export); callers do not import private helpers or directly edit another module's tables. Resource references and caller context must be resolved and checked by trusted code, not accepted as authority from clients.
+Interface signatures below are illustrative Python-style contracts outside the implemented MOD-02 checkpoints. Each module exposes a small public interface (for example `service.py` or a package export); callers do not import private helpers or directly edit another module's tables. Resource references and caller context must be resolved and checked by trusted code, not accepted as authority from clients.
 
 ### MOD-01 — Presentation and interaction
 
@@ -79,7 +79,7 @@ Interface signatures below are illustrative Python-style contracts unless explic
 
 #### Implemented discovery checkpoint — Issue #4
 
-At `7a038c9` on `feature/4-source-scanner` (not merged), the package is:
+The scanner implementation at `7a038c9` merged through PR #5 at `bddd9d9`. The discovery package at that checkpoint was:
 
 ```text
 src/aether/modules/retrieval/
@@ -115,7 +115,81 @@ Root validation rejects explicit parent traversal, linked roots and linked root 
 - Path-based checks are not a complete production security boundary. TOCTOU races remain possible: concurrent path replacement can occur between validation and use. Hard links, mount points and filesystem aliases require further policy and identity considerations.
 - Python Windows `lstat` behavior varies across reparse-point categories. Cloud-backed and redirected folders need representative testing. Native junction verification passed for the tested Windows configuration; Windows symbolic link tests were skipped because of privilege restrictions, so their Windows behavior is not fully verified.
 - Future index refresh must distinguish intentionally skipped entries, inaccessible sources and confirmed deletions. Absence from one scan is not sufficient proof of deletion; the current result is not a deletion inventory.
-- Issue #4 does not read document contents, perform OCR, create search indexes, generate embeddings or execute search queries. Document extraction and indexing are not implemented here. Broader format support and retrieval interfaces above remain target design.
+- Issue #4 is metadata-only discovery. Issue #6 adds the extraction package below. The broader retrieval interfaces above remain target design.
+
+#### Implemented extraction checkpoint — Issue #6
+
+At `5f2b895` on `feature/6-document-extraction`, `src/aether/modules/retrieval/extraction/` implements native extraction. The scanner and default extractor composition share the `NativeDocumentFormat` suffixes in retrieval's `models.py`.
+
+| File | Implemented interface or responsibility |
+|---|---|
+| `base.py` | `Extractor` Protocol with a read-only `version: str` property and `extract(source: FileRecord, stream: BinaryIO) -> ExtractionResult`. Strategies receive a validated, seekable binary stream positioned at its start and leave it open. |
+| `registry.py` | `ExtractorRegistry.register(extension, extractor)`, `get(extension) -> Extractor \| None` and `extensions: frozenset[str]`. Registration lowercases the suffix and rejects duplicates and values without a leading dot followed by at least one character. Lookup is case-insensitive. |
+| `composition.py` | `create_default_registry(limits=DEFAULT_LIMITS) -> ExtractorRegistry` creates a fresh registry with the four built-ins. `create_default_service(limits=DEFAULT_LIMITS) -> ExtractionService` shares the same limits instance across the service and strategies. |
+| `service.py` | `ExtractionService(registry, limits=DEFAULT_LIMITS)` and `extract(source: FileRecord, approved_root: Path) -> ExtractionResult`. Owns validation, file opening and closing, input budget enforcement and strategy dispatch. |
+| `source_validation.py` | Root and source boundary checks, discovery metadata validation, and pathname and handle freshness checks. |
+| `models.py`, `limits.py` | Immutable result records, status and error enums, configurable budgets and output accounting. |
+
+**Source validation and stream ownership**
+
+The caller establishes authorization for `approved_root`. The service validates the root and its ancestors using the shared path checks, requires an absolute source path without `..`, checks source ancestors for symbolic links and visible Windows reparse-point flags, and requires the resolved path to stay within the root and match the recorded path. The source must be a regular file with a suffix matching its record and the same size and nanosecond modification time as at discovery. Validation precedes registry lookup. A valid source with no registered extractor returns `unsupported` before opening the file.
+
+For a registered suffix, the service opens the source once in binary read mode. Before dispatch it checks handle metadata against the initial pathname observation, revalidates the pathname against both observations and checks input bytes. After the strategy returns, it compares handle metadata again and repeats pathname validation before accepting the result. These checks compare file type, redirection, size, `mtime_ns` and device/inode identity when both compared observations have a nonzero inode. A detected change or failed pathname revalidation during extraction yields `stale_source` and discards the strategy result, including its text and OCR candidates. The service closes the handle on exit. TXT and CSV detach their text wrappers, and DOCX rewinds the same stream after preflight.
+
+**Format conventions**
+
+| Format and version | Retained blocks and locations |
+|---|---|
+| TXT · `txt-v1` | UTF-8 with optional BOM. One-based physical lines, including skipped lines in the count. Whitespace-only lines are skipped. Line terminators are removed and other whitespace is preserved. |
+| CSV · `csv-v1` | Comma-delimited UTF-8 with optional BOM using strict `csv.reader`. One-based logical records count headers and skipped records. Quoted line breaks stay within their record. Rows with only blank or whitespace-only cells are skipped. Cell values remain strings. |
+| DOCX · `docx-v1` | Supported top-level body paragraphs and tables in document order. Paragraphs, tables and each table's rows have separate one-based numbering, including skipped items. Whitespace-only paragraphs and rows are skipped. Merged cell values can repeat across layout-grid positions according to python-docx. |
+| PDF · `pdf-v2` | Native pypdf text as one block per page with non-whitespace text, using one-based page positions. Textless pages can yield OCR candidate locations. Encrypted PDFs are outside supported extraction. |
+
+CSV and DOCX rows retain a tuple of cell strings and a text representation joined with ` | `. DOCX preflight checks ZIP member count and declared uncompressed sizes, then opens each member to validate its local header and detect unsupported ZIP features before parsing. Preflight reads no member payload and writes no files. A missing document body or recognized invalid package, XML or row structure fails extraction.
+
+PDF processing checks the page's `/Contents` before extraction. It accepts an absent entry, null, a stream or an array of streams within the parser's limit. For a page without usable native text, the OCR candidate scan looks for inline images or image XObjects invoked by a `Do` operation, including those reached through invoked Form XObjects. Unused image resources do not qualify. The iterative traversal uses a form's resource dictionary if the form defines one, otherwise the page's resources. It tracks forms on the active path to reject cycles while permitting repeated invocations, and stops at the first qualifying image without decoding image pixels. A classified page error is recorded with its location and later pages are still processed.
+
+**Results and failure semantics**
+
+`ExtractionResult` contains `source`, `status`, optional `extractor_version`, and tuples of `blocks`, `ocr_locations` and `errors`. It and the nested result records are frozen dataclasses. Each `TextBlock` carries `text`, a `SourceLocation(kind, number, table_number=None)` and optional tuple `cells`. Location kinds are `line`, `row`, `paragraph`, `table_row` and `page`. Each `ExtractionError` has a stable `kind` plus the diagnostic `error_type`, `message` and optional `location`.
+
+Stable kinds are `malformed_document`, `encryption`, `unsupported_encryption`, `unsupported_archive`, `resource_limit`, `filesystem`, `invalid_encoding`, `source_validation`, `stale_source` and `unsupported_format`. For example, invalid UTF-8 in TXT or CSV is `invalid_encoding`, a CSV parser field-size failure is `resource_limit`, and a recognized unsupported DOCX ZIP feature is `unsupported_archive`. A filesystem I/O error is classified as `filesystem` unless it prevents pathname revalidation during extraction, in which case the service reports `stale_source`. Unrecognized parser exceptions can propagate.
+
+| Condition | Status |
+|---|---|
+| Valid source with no registered strategy | `unsupported` |
+| Document-level failure, including stale source or document-wide budget exhaustion | `failed`, with text and OCR candidates discarded |
+| Native blocks and no errors or OCR candidates | `success` within the supported native scope |
+| PDF native blocks with page errors or OCR candidates | `partial` |
+| PDF without native blocks and with errors, even if candidates exist | `failed` |
+| PDF without native blocks or errors, with OCR candidates | `needs_ocr` |
+| No native blocks, OCR candidates or errors | `empty` |
+
+OCR candidates can remain actionable on `needs_ocr`, `partial` and page-level `failed` results. The version is absent before dispatch and identifies the strategy that ran after dispatch, including when the service rejects its result.
+
+**Provisional resource limits**
+
+`ExtractionLimits` is frozen and accepts nonnegative integers. Limits are inclusive. The output character budget counts Unicode code points in both the joined row text and its separate cell strings, including separators in the joined text.
+
+| Scope | Setting | Default |
+|---|---|---|
+| Document input | `max_input_bytes` | 50 MiB |
+| Document output | `max_output_characters`, `max_blocks` | 5,000,000 characters, 100,000 blocks |
+| PDF document | `max_pdf_pages` | 1,000 pages |
+| DOCX ZIP | `max_docx_members`, `max_docx_member_bytes`, `max_docx_total_bytes` | 10,000 members, 64 MiB declared uncompressed per member, 256 MiB declared uncompressed total |
+| PDF OCR scan per textless page | `max_pdf_ocr_form_depth`, `max_pdf_ocr_form_invocations`, `max_pdf_ocr_operations` | 32 nested forms, 1,000 form invocations, 100,000 inspected operations |
+
+Document-wide application limits fail the extraction and clear output. PDF OCR traversal limits apply per page, so this kind of failure preserves results from independent pages. Parser limits can also surface as `resource_limit`, according to where they are encountered. The values are engineering defaults pending formal requirements.
+
+**Scope and remaining limitations**
+
+- Caller-established authorization is required. MOD-06 integration remains future work.
+- Filesystem checks mitigate races without making observation and access atomic. Discovery stores size and modification time, which can miss a same-metadata replacement before extraction-time identity observations.
+- Resource budgets do not guarantee hard parser memory or runtime limits. Parser process isolation is deferred.
+- OCR candidate detection establishes invoked image content on a textless page. Whether the image contains recognizable text remains unknown.
+- Native extraction covers the format conventions above. Comprehensive element extraction, actual OCR, chunking, persistent indexing, incremental refresh, embeddings, ranking and candidate selection remain outside Issue #6.
+
+See [decisions.md](../decisions.md) for rationale and [journal.md](../journal.md) for verification.
 
 ### MOD-03 — Planning
 
@@ -313,4 +387,4 @@ Follow unit, contract, integration and acceptance tests. Mandatory authorization
 - Model selection, hardware budgets, supported app versions, OCR thresholds, retention, routine deletion and spreadsheet export policies require evaluation or stakeholder decision.
 - `src/` is the accepted development layout; any course-specific submission packaging remains a separate question.
 - Basis: Aether Requirements Baseline Draft 1.1 (simplified working copy), [ARCHITECTURE.md](ARCHITECTURE.md), Aether AI Development Context v1.5 (command lifecycle, retrieval, capability contracts, adapter rules and local integration).
-- Implementation evidence is limited to the Issue #4 discovery checkpoint above; the broader integration and acceptance plan remains proposed. Update this document when contracts or ownership change; record rationale and affected requirements/tests.
+- Implementation evidence is recorded in the Issue #4 discovery and Issue #6 extraction checkpoints above. The broader integration and acceptance plan remains proposed. Update this document when contracts or ownership change; record rationale and affected requirements/tests.

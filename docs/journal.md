@@ -92,7 +92,7 @@ The planned post-commit hook should append one stub per new hash and preserve ea
 - **Solution:** Configured editable setuptools src-layout packaging and implemented iterative depth-first metadata discovery for TXT/CSV/DOCX/PDF, separate internal records and path checks, recoverable failure reporting and regression tests. See [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) and [decision log](decisions.md) for behavior, rationale and limitations.
 - **Files:** `pyproject.toml`, `uv.lock`, `src/aether/__init__.py`, `src/aether/modules/__init__.py`, `src/aether/modules/retrieval/{__init__,models,path_safety,scanner}.py`, `tests/test_scanner.py`, `tests/test_path_safety.py`, `tests/test_scanner_windows.py`. Git reports 11 files changed, 811 insertions and 1 deletion.
 - **Verified — Ubuntu:** The developer independently ran `uv run --locked pytest -v -rs` on native Ubuntu with Python 3.12.16, pytest 9.2.0 and pluggy 1.7.0: 33 collected, 32 passed, 0 failed, 1 skipped in 0.04s. The sole skip was `test_windows_junction_is_skipped_and_rejected_in_scan_roots`, reason `Requires native Windows junctions`. All Ubuntu symbolic link tests passed. The developer also verified staged whitespace checks and the implementation commit.
-- **Verified — Git:** Author Ayman Binta Altaf Nondiny; commit date 2026-12-29 21:31:57 +0600. Implementation pushed successfully to `origin/feature/4-source-scanner`; the developer verified matching local/remote hashes and a clean Ubuntu tree. Local inspection for this documentation checkpoint also found HEAD and the remote-tracking branch at this hash. Issue #4 is not merged into `main`.
+- **Verified — Git:** Author Ayman Binta Altaf Nondiny; commit date 2026-12-29 21:31:57 +0600. Implementation pushed successfully to `origin/feature/4-source-scanner`; the developer verified matching local/remote hashes and a clean Ubuntu tree. Local inspection for this documentation checkpoint also found HEAD and the remote-tracking branch at this hash. At that checkpoint, the merge into `main` was pending. See the PR #5 entry below.
 - **Commit:** `7a038c9c792549a9a35d0d9e105fb59e4f14bc08` (`7a038c9`).
 
 ### Subsequent native Windows verification — same implementation commit
@@ -129,4 +129,54 @@ All six Windows skips encountered `WinError 1314: A required privilege is not he
 
 These are environment restrictions, neither passed tests nor implementation failures. Windows symbolic link behavior remains incompletely verified. Across the two operating systems, all 33 unique collected cases passed on at least one OS; this does not establish complete cross-platform security verification or 100% code coverage.
 
-**Checkpoint state:** Implementation and Ubuntu verification complete; native Windows junction verification complete, symbolic link limitation recorded. Implementation committed and pushed. Documentation checkpoint in progress; pull request, teammate review and merge pending. Document extraction is Member 1's upcoming work, not a completed implementation or an assumed new GitHub issue. This entry references the implementation commit; no documentation commit hash exists yet. The platform results above are developer-supplied verification evidence, not reruns during this documentation-only session.
+**Checkpoint state at the time:** Implementation and Ubuntu verification complete; native Windows junction verification complete, symbolic link limitation recorded. Implementation committed and pushed. Documentation checkpoint in progress; pull request, teammate review and merge pending. Document extraction is Member 1's upcoming work, not a completed implementation or an assumed new GitHub issue. This entry references the implementation commit; no documentation commit hash exists yet. The platform results above are developer-supplied verification evidence, not reruns during this documentation-only session.
+
+## 2026-12-29 — docs(retrieval): record source scanner implementation and verification
+
+- **Issue:** #4 — Authorized source discovery and file scanning.
+- **Solution:** Recorded the scanner implementation, verification and limitations. The platform results above are anchored to the scanner implementation.
+- **Files:** Updated the architecture, context, decisions, setup, handoff, journal and mission documentation under `docs/`.
+- **Verified:** Git history records the documentation commit on the branch merged by PR #5.
+- **Commit:** `5822a6bb41ab6876484691836739a0702e9f5e13`.
+
+## 2026-12-29 — Merge pull request #5 from SayTas/feature/4-source-scanner
+
+- **Issue:** #4 — Authorized source discovery and file scanning.
+- **Solution:** Merged the scanner implementation `7a038c9` and documentation `5822a6b` into `main` through PR #5.
+- **Files:** Integrated the scanner code, regression tests, packaging and documentation recorded above.
+- **Verified:** Git history confirms the merge at `bddd9d9` and both earlier commits in its ancestry.
+- **Commit:** `bddd9d9`.
+
+## 2026-12-31 — feat(retrieval): add native document extraction
+
+- **Issue:** #6 — Implement native document text extraction and extractor registry, MOD-02.
+- **Solution:** Added stream-based TXT, CSV, DOCX and PDF strategies, a suffix registry, default service composition, immutable result records, stable error kinds, source revalidation and configurable extraction limits. PDF reports candidate pages for later OCR. See [module design](architecture/MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [decision log](decisions.md).
+- **Files:** Added `src/aether/modules/retrieval/extraction/` and extraction tests. Updated retrieval `models.py` and `scanner.py`, test fixtures, `pyproject.toml` and `uv.lock`. Git reports 26 files changed, 5,205 insertions and 3 deletions. Locked parser dependencies are python-docx 1.2.0, pypdf 7.4.2 and lxml 6.2.1.
+- **Verified — Git:** Commit date 2026-12-31 00:32:48 +0600. Implementation pushed to `origin/feature/6-document-extraction`. The local branch and remote-tracking tip matched at this documentation checkpoint.
+- **Commit:** `5f2b89571c246687ec5cb8a3c26ae4ef4974b59f` (`5f2b895`).
+
+### Cross-platform verification — same implementation commit
+
+Both platforms exercised `5f2b89571c246687ec5cb8a3c26ae4ef4974b59f` with Python 3.12.16. Ubuntu passed `uv lock --check --offline`. Native Windows 11 build `10.0.26300.9457` used `win32`, AMD64, a native Windows virtual environment and uv 0.14.0. On Windows, `uv sync --locked` succeeded and the locked parser dependencies installed successfully.
+
+| Run | Collected | Passed | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| Ubuntu full suite | 238 | 231 | 0 | 7 | 1.22s |
+| Native Windows full suite | 238 | 229 | 0 | 9 | 4.87s |
+| Native Windows focused acceptance | 7 | 7 | 0 | 0 | 1.83s |
+
+Ubuntu skipped the seven native Windows acceptance cases. All nine Windows skips were due to symbolic-link creation privilege restrictions, with one in `test_path_safety.py`, five in `test_scanner.py` and three in `test_source_validation.py`.
+
+The focused Windows run passed these cases without elevation or Developer Mode:
+
+1. Junction introduced into a source ancestor after discovery.
+2. Junction used as an approved root.
+3. Approved root beneath a junction.
+4. Native sharing violation and retry after handle closure.
+5. Pathname and open-handle metadata agreement.
+6. Same-metadata wrong-handle rejection.
+7. Existing scanner junction regression.
+
+All 238 unique cases passed on at least one operating system. Both clones remained clean after verification. These are developer-supplied test results for the implementation commit.
+
+**Checkpoint state:** Implementation and cross-platform verification are complete. Documentation is the current checkpoint. Pull request, teammate review, merge into `main` and Issue #6 closure are pending.
