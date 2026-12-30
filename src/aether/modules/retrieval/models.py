@@ -1,7 +1,17 @@
 """Internal records produced by source discovery."""
 
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
+
+
+class NativeDocumentFormat(StrEnum):
+    """File suffixes for the built-in document formats."""
+
+    TXT = ".txt"
+    CSV = ".csv"
+    DOCX = ".docx"
+    PDF = ".pdf"
 
 
 @dataclass(frozen=True)

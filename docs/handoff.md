@@ -1,15 +1,15 @@
 # Aether — Handoff
 
-## Current checkpoint — Ayman — 2026-12-29
+## Current checkpoint — Ayman — Issue #6
 
-- **Owner / scope.** Ayman, Member 1 — MOD-02 Search & Retrieval; Issue #4, authorized source discovery and file scanning.
-- **Git anchor.** `feature/4-source-scanner` at `7a038c9` (`7a038c9c792549a9a35d0d9e105fb59e4f14bc08`). Implementation committed and pushed to `origin/feature/4-source-scanner`; local and remote hashes matched and the Ubuntu working tree was clean before this documentation checkpoint.
-- **Implementation.** Discovery is complete, with internal models and path checks separated from traversal. See [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) and [decisions](decisions.md). Caller authorization is required; MOD-06 integration, extraction and indexing remain future work.
-- **Verification.** Ubuntu: 32 passed, 0 failed, 1 native-junction test skipped. Native Windows 11: focused junction test passed; full suite 27 passed, 0 failed, 6 symbolic link tests skipped due to WinError 1314. Junction verification is complete for the tested configuration; Windows symbolic link verification remains limited. All 33 unique cases passed on at least one OS. Exact commands, environments and skips are in [journal.md](journal.md).
-- **Previous checkpoint reconciled.** Issue #2 was merged through PR #3 at `c068a28`. The developer independently updated `main`, ran locked setup and passed both environment tests on Ubuntu. Earlier entries below describe their historical state; automatic issue closure is not confirmed.
-- **Current task state.** Documentation checkpoint in progress. Issue #4 pull request, teammate review and merge into `main` remain pending; the issue is not recorded as closed or merged.
-- **Resume point.** Review the documentation diff and include the checkpoint in the normal Git workflow when authorized. Then prepare the Issue #4 pull request and obtain teammate review before merge. Document extraction is Member 1's next planned implementation task; no new GitHub issue is assumed.
-- **Other work.** Command UI prototype `161e1e8` remains the browser-verified baseline; PySide6 desktop integration is planned.
+- **Owner / scope.** Ayman, Member 1 — MOD-02 Search & Retrieval. Issue #6 implements native TXT, CSV, DOCX and PDF text extraction and an extractor registry.
+- **Git anchor.** Implementation `5f2b89571c246687ec5cb8a3c26ae4ef4974b59f` is pushed to `origin/feature/6-document-extraction`. Both clones were clean after verification.
+- **Implementation.** The service validates the discovered source, owns one binary handle and dispatches to a versioned strategy. Results carry native blocks, source locations, structured row cells, classified errors and PDF OCR candidate pages where applicable. Caller authorization is required. See [module design](architecture/MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [decisions](decisions.md).
+- **Verification.** Ubuntu reported 231 passed and 7 Windows-only skips. Native Windows 11 reported 229 passed and 9 symbolic-link privilege skips. Both collected 238 tests with zero failures at the same commit. The focused Windows run passed all seven acceptance cases, and all 238 unique cases passed on at least one operating system. See [journal.md](journal.md) for environments, timings, skip details and locked dependency checks.
+- **Previous checkpoints reconciled.** Issue #4 scanner implementation `7a038c9` and documentation `5822a6b` merged through PR #5 at `bddd9d9`. Issue #2 merged through PR #3 at `c068a28` and the developer verified locked setup and both environment tests on Ubuntu after the merge. Earlier records below describe their original checkpoints.
+- **Current task state.** Issue #6 implementation and cross-platform verification are complete. The documentation update is the current checkpoint. Pull request, teammate review, merge into `main` and issue closure remain pending.
+- **Resume point.** Carry the documentation checkpoint through the team Git workflow, then prepare the Issue #6 pull request and obtain teammate review. Consider chunking and a persistent source/index catalog as upcoming retrieval work, subject to planning and existing requirements.
+- **Other work.** Command UI prototype `161e1e8` remains the browser-verified baseline. PySide6 desktop integration is planned.
 
 ---
 

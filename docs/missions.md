@@ -102,11 +102,11 @@ Automatic closure of Issue #2 and separate review approval details are not confi
 
 ## Mission — Authorized source discovery and scanning
 
-**Status** — Implementation complete and pushed; documentation checkpoint in progress; pull request, teammate review and merge pending.
+**Status** — Implementation and documentation merged into `main` through PR #5 at `bddd9d9`.
 
 **Owner** — Ayman (Member 1 — MOD-02 Search & Retrieval).
 
-**Issue** — [GitHub #4](https://github.com/SayTas/DP-1-Project_Aether/issues/4). **Branch** — `feature/4-source-scanner`. **Implementation** — `7a038c9`.
+**Issue** — [GitHub #4](https://github.com/SayTas/DP-1-Project_Aether/issues/4). **Branch** — `feature/4-source-scanner`. **Implementation** — `7a038c9`. **Documentation** — `5822a6b`.
 
 - [x] Implement metadata-only discovery, validation and recoverable failure reporting.
 - [x] Separate internal models, path checks and traversal; configure editable src-layout packaging.
@@ -114,10 +114,27 @@ Automatic closure of Issue #2 and separate review approval details are not confi
 - [x] Verify native Windows junction behavior in the separate Windows clone.
 - [x] Record the Windows symbolic link privilege limitation.
 - [x] Commit and push the implementation; verify matching local and remote hashes.
-- [ ] Finish and review this documentation checkpoint.
-- [ ] Open the pull request and obtain teammate review.
-- [ ] Merge into `main`.
+- [x] Record the scanner documentation checkpoint.
+- [x] Submit PR #5 and merge into `main` at `bddd9d9`.
 
 **Verification** — Ubuntu: 32 passed, 1 skipped; Windows: 27 passed, 6 skipped, plus focused junction run: 1 passed. No failures. See [journal.md](journal.md) for exact environments, commands and skip reasons, and [module design](architecture/MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4) for remaining boundaries.
 
-**Upcoming Member 1 work** — Document extraction; planned, with no new GitHub issue or implementation claimed. Scanner records do not confer authorization, and indexing is outside Issue #4.
+## Mission — Native document text extraction and extractor registry
+
+**Status** — Implementation and cross-platform verification complete. Documentation is the current checkpoint.
+
+**Owner** — Ayman (Member 1 — MOD-02 Search & Retrieval).
+
+**Issue** — [GitHub #6](https://github.com/SayTas/DP-1-Project_Aether/issues/6). **Branch** — `feature/6-document-extraction`. **Implementation** — `5f2b895` (pushed).
+
+- [x] Implement native TXT, CSV, DOCX and PDF extraction, registry and default service composition.
+- [x] Validate source boundaries and freshness, centralize stream ownership, and report classified failures and PDF OCR candidate locations.
+- [x] Verify the implementation on Ubuntu and native Windows, including the focused Windows acceptance cases.
+- [x] Record implementation details, verification evidence and limitations in the documentation.
+- [ ] Open the pull request and obtain teammate review.
+- [ ] Merge into `main`.
+- [ ] Close Issue #6.
+
+**Verification** — Each platform collected 238 tests with zero failures. Ubuntu reported 231 passed and 7 Windows-only skips. Native Windows reported 229 passed and 9 symbolic-link privilege skips, with all seven acceptance cases passing in a focused run. All 238 unique cases passed on at least one operating system. See [journal.md](journal.md) for the full record.
+
+**Upcoming retrieval work** — Consider chunking and a persistent source/index catalog, subject to planning and existing requirements.
