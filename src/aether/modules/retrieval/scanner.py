@@ -1,7 +1,7 @@
 import stat
 from pathlib import Path
 
-from .models import FileRecord, ScanError, ScanResult
+from .models import FileRecord, NativeDocumentFormat, ScanError, ScanResult
 from .path_safety import (
     is_redirected,
     resolved_path_error,
@@ -10,7 +10,7 @@ from .path_safety import (
 )
 
 
-SUPPORTED_EXTENSIONS = frozenset({".txt", ".csv", ".docx", ".pdf"})
+SUPPORTED_EXTENSIONS = frozenset(document_format.value for document_format in NativeDocumentFormat)
 
 
 def scan_directory(directory: Path) -> ScanResult:
