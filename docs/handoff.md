@@ -1,14 +1,14 @@
 # Aether — Handoff
 
-## Current checkpoint — Ayman — Issue #6
+## Current checkpoint — Ayman — Issue #8
 
-- **Owner / scope.** Ayman, Member 1 — MOD-02 Search & Retrieval. Issue #6 implements native TXT, CSV, DOCX and PDF text extraction and an extractor registry.
-- **Git anchor.** Implementation `5f2b89571c246687ec5cb8a3c26ae4ef4974b59f` is pushed to `origin/feature/6-document-extraction`. Both clones were clean after verification.
-- **Implementation.** The service validates the discovered source, owns one binary handle and dispatches to a versioned strategy. Results carry native blocks, source locations, structured row cells, classified errors and PDF OCR candidate pages where applicable. Caller authorization is required. See [module design](architecture/MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [decisions](decisions.md).
-- **Verification.** Ubuntu reported 231 passed and 7 Windows-only skips. Native Windows 11 reported 229 passed and 9 symbolic-link privilege skips. Both collected 238 tests with zero failures at the same commit. The focused Windows run passed all seven acceptance cases, and all 238 unique cases passed on at least one operating system. See [journal.md](journal.md) for environments, timings, skip details and locked dependency checks.
-- **Previous checkpoints reconciled.** Issue #4 scanner implementation `7a038c9` and documentation `5822a6b` merged through PR #5 at `bddd9d9`. Issue #2 merged through PR #3 at `c068a28` and the developer verified locked setup and both environment tests on Ubuntu after the merge. Earlier records below describe their original checkpoints.
-- **Current task state.** Issue #6 implementation and cross-platform verification are complete. The documentation update is the current checkpoint. Pull request, teammate review, merge into `main` and issue closure remain pending.
-- **Resume point.** Carry the documentation checkpoint through the team Git workflow, then prepare the Issue #6 pull request and obtain teammate review. Consider chunking and a persistent source/index catalog as upcoming retrieval work, subject to planning and existing requirements.
+- **Owner / scope.** Ayman, Member 1 — MOD-02 Search & Retrieval. Issue #8 implements structure-aware chunking of native TXT, CSV, DOCX and PDF extraction results.
+- **Git anchor.** `66a9219d99a38c54b44227e313aa7adfd6c39455` is pushed to `origin/feature/8-document-chunking`, based on `5f38b1c`. The developer verified matching local and remote implementation hashes.
+- **Implementation.** The pure chunker groups compatible retained text blocks, splits oversized blocks with overlap and preserves source spans and extraction context. The functional facade checks count and cumulative character budgets before materializing candidates. See [module design](architecture/MODULE_DESIGN.md#implemented-chunking-checkpoint--issue-8) and [decisions.md](decisions.md).
+- **Verification.** In both default and importlib modes, Ubuntu reported 383 passed and 7 native-Windows skips. Native Windows reported 381 passed and 9 symbolic-link privilege skips. All 390 cases passed on at least one OS, all 152 Issue #8 cases passed on both and the focused Windows extraction and scanner run passed all 7 cases. See [journal.md](journal.md) for exact commands, environments and timings.
+- **Previous checkpoints reconciled.** Issue #6 implementation `5f2b895` and documentation `5eac6da` merged through PR #7 at `5f38b1c552f33749fb03ac620de4195289a2323b`. The developer confirmed Issue #6 closed. Issue #4 merged through PR #5 at `bddd9d9`. Issue #2 merged through PR #3 at `c068a28` and the developer verified locked setup and both environment tests on Ubuntu after the merge.
+- **Current task state.** Issue #8 is implemented, committed, pushed and cross-platform verified. The documentation checkpoint is prepared locally. Completing the documentation through the Git workflow and completing the pull request remain. Issue #8 is open and unmerged.
+- **Resume point.** Finish the documentation checkpoint and Issue #8 pull request. The proposed next retrieval milestone is a persistent source catalog and revision tracking, followed by lexical indexing with SQLite FTS5 and incremental refresh.
 - **Other work.** Command UI prototype `161e1e8` remains the browser-verified baseline. PySide6 desktop integration is planned.
 
 ---

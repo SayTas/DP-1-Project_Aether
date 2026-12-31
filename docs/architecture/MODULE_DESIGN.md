@@ -2,7 +2,7 @@
 
 > Revision 0.1 | Proposed for team review | SWE 4506 — Design Project I
 
-Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md). This document defines logical module boundaries, responsibilities, interfaces and verification obligations. It describes target design and separately labels the implemented Issue #4 and Issue #6 checkpoints. The team has selected the Python `src/` layout for development.
+Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md). This document defines logical module boundaries, responsibilities, interfaces and verification obligations. It describes target design and separately labels the implemented Issue #4, Issue #6 and Issue #8 checkpoints. The team has selected the Python `src/` layout for development.
 
 ## 1. Module map
 
@@ -115,11 +115,11 @@ Root validation rejects explicit parent traversal, linked roots and linked root 
 - Path-based checks are not a complete production security boundary. TOCTOU races remain possible: concurrent path replacement can occur between validation and use. Hard links, mount points and filesystem aliases require further policy and identity considerations.
 - Python Windows `lstat` behavior varies across reparse-point categories. Cloud-backed and redirected folders need representative testing. Native junction verification passed for the tested Windows configuration; Windows symbolic link tests were skipped because of privilege restrictions, so their Windows behavior is not fully verified.
 - Future index refresh must distinguish intentionally skipped entries, inaccessible sources and confirmed deletions. Absence from one scan is not sufficient proof of deletion; the current result is not a deletion inventory.
-- Issue #4 is metadata-only discovery. Issue #6 adds the extraction package below. The broader retrieval interfaces above remain target design.
+- Issue #4 is metadata-only discovery. Issue #6 adds native extraction and Issue #8 adds structure-aware chunking. The broader retrieval interfaces above remain target design.
 
 #### Implemented extraction checkpoint — Issue #6
 
-At `5f2b895` on `feature/6-document-extraction`, `src/aether/modules/retrieval/extraction/` implements native extraction. The scanner and default extractor composition share the `NativeDocumentFormat` suffixes in retrieval's `models.py`.
+Issue #6 implemented native extraction in `src/aether/modules/retrieval/extraction/` at `5f2b895`. It merged through PR #7 at `5f38b1c` and the developer confirmed closure. The scanner and default extractor composition share the `NativeDocumentFormat` suffixes in retrieval's `models.py`.
 
 | File | Implemented interface or responsibility |
 |---|---|
@@ -187,9 +187,74 @@ Document-wide application limits fail the extraction and clear output. PDF OCR t
 - Filesystem checks mitigate races without making observation and access atomic. Discovery stores size and modification time, which can miss a same-metadata replacement before extraction-time identity observations.
 - Resource budgets do not guarantee hard parser memory or runtime limits. Parser process isolation is deferred.
 - OCR candidate detection establishes invoked image content on a textless page. Whether the image contains recognizable text remains unknown.
-- Native extraction covers the format conventions above. Comprehensive element extraction, actual OCR, chunking, persistent indexing, incremental refresh, embeddings, ranking and candidate selection remain outside Issue #6.
+- Native extraction covers the format conventions above. Issue #8 adds chunking in the checkpoint below. Comprehensive element extraction, OCR execution, persistent indexing, incremental refresh, embeddings, ranking and candidate selection remain future work.
 
 See [decisions.md](../decisions.md) for rationale and [journal.md](../journal.md) for verification.
+
+#### Implemented chunking checkpoint — Issue #8
+
+Commit `66a9219d99a38c54b44227e313aa7adfd6c39455` implements the chunker on `feature/8-document-chunking`. Issue #8 remains open and unmerged.
+
+| File under `src/aether/modules/retrieval/chunking/` | Implemented responsibility |
+|---|---|
+| `__init__.py` | Package marker |
+| `chunker.py` | Functional Facade for extraction outcome mapping, resource admission, ordinal assignment and explicit typed result construction |
+| `config.py` | Frozen, validated `ChunkingConfig` and `DEFAULT_CONFIG` |
+| `grouping.py` | Structural compatibility, pending-block management and construction of frozen, slotted `ChunkCandidate` values with block tuples and known lengths |
+| `models.py` | Frozen chunk, span, error and result records and the status and error-kind enums |
+| `splitting.py` | Generator for whitespace-preferred boundaries, overlap and source spans within an oversized block |
+
+The public entry point lives in `retrieval/chunking/chunker.py`.
+
+```python
+def chunk_document(
+    extraction: ExtractionResult,
+    config: ChunkingConfig = DEFAULT_CONFIG,
+) -> ChunkingResult:
+    ...
+```
+
+The function is a pure, filesystem-independent transformation of native extraction results, with immutable configuration and result contracts under correctly typed internal inputs. The pipeline depends on `chunker → grouping → splitting`, with configuration and models as shared foundations. See [design patterns](DESIGN_PATTERNS.md#implemented-chunking-patterns--issue-8).
+
+**Grouping, splitting and provenance**
+
+- Chunks follow extraction order with deterministic zero-based ordinals. Consecutive retained TXT lines or DOCX paragraphs of the same kind can share a chunk when their combined length including newline separators fits. CSV rows, DOCX table rows and PDF pages are independent. Empty block text is ignored.
+- Oversized blocks split within their own source location. For a non-final fragment, splitting scans backward from the hard boundary for a position just after whitespace. The earliest allowed position is the fragment start plus the greater of `overlap_characters + 1` and `max_characters // 2`. If the scan finds no whitespace, it uses the hard boundary. The final fragment ends at the block end. Configurable overlap applies only between fragments of the same block. Each step advances and the spans cover the entire non-empty block.
+- Spans are half-open Unicode code-point offsets into the extracted block text. A split chunk is exactly its indicated slice. Reconstruct a grouped chunk by joining its ordered slices with one newline between blocks. Inserted separators have no spans.
+
+**Outcomes and context**
+
+| Condition | Chunking outcome |
+|---|---|
+| Extraction is `SUCCESS` or `PARTIAL`, yields at least one candidate and all candidates pass admission | `SUCCESS`, including native text from a partial result |
+| Extraction is `EMPTY`, or eligible extraction yields no chunks | `EMPTY` |
+| Extraction is `NEEDS_OCR`, `UNSUPPORTED` or `FAILED` | `SKIPPED` |
+| A candidate exceeds a document-level chunking budget | `FAILED` with `RESOURCE_LIMIT`, the rejected candidate's location and zero chunks |
+
+Every result retains the source record, extraction status, extraction errors, OCR candidate locations, extractor version, chunker version and effective configuration. The chunker version `chunker-v1` identifies grouping and splitting behavior. The effective configuration records the resource policy.
+
+**Provisional resource limits**
+
+| Setting | Default |
+|---|---:|
+| `max_characters` | 800 |
+| `overlap_characters` | 100 |
+| `max_chunks` | `20_000` |
+| `max_output_characters` | `10_000_000` |
+
+All four values must be plain integers. Size, count and total output limits must be positive. Overlap must be nonnegative and strictly smaller than the per-chunk size. Character budgets count Unicode code points. Cumulative output includes inserted separators and repeated overlap. The count and cumulative output budgets are inclusive.
+
+Admission uses the candidate's known length before any rejected text is joined or sliced. If both limits reject the same candidate, the count-limit diagnostic takes precedence. On rejection the facade stops at that candidate, discards accumulated chunks and retains extraction context. A grouped candidate reports its first block's location. These defaults are provisional engineering safeguards. Product-level memory targets remain open, and the logical budgets impose no hard process-memory ceiling.
+
+**Scope and remaining limitations**
+
+- Character sizing gives no embedding-token guarantee. Splits can bisect Unicode grapheme clusters and can emit whitespace-only fragments.
+- Grouping follows retained extraction blocks. Omitted physical structures such as blank TXT lines or blank DOCX tables may leave neighboring retained blocks eligible to group.
+- Built-in producers supply coherent extraction results with unique retained source locations. The chunker trusts those contracts. Comprehensive runtime validation of custom or deserialized producers is deferred to their input boundary.
+- CSV header enrichment and retrieval-quality evaluation remain future work. Source catalog, persistence, indexing, incremental refresh, OCR execution, embeddings, ranking and production authorization are outside Issue #8. Candidate IDs, source paths and chunk metadata convey no authorization.
+- The proposed next milestone is a persistent source catalog and revision tracking, followed by SQLite FTS5 lexical indexing and incremental refresh.
+
+See [journal.md](../journal.md#2027-01-01--featretrieval-implement-structure-aware-document-chunking) for implementation history and developer verification.
 
 ### MOD-03 — Planning
 
@@ -387,4 +452,4 @@ Follow unit, contract, integration and acceptance tests. Mandatory authorization
 - Model selection, hardware budgets, supported app versions, OCR thresholds, retention, routine deletion and spreadsheet export policies require evaluation or stakeholder decision.
 - `src/` is the accepted development layout; any course-specific submission packaging remains a separate question.
 - Basis: Aether Requirements Baseline Draft 1.1 (simplified working copy), [ARCHITECTURE.md](ARCHITECTURE.md), Aether AI Development Context v1.5 (command lifecycle, retrieval, capability contracts, adapter rules and local integration).
-- Implementation evidence is recorded in the Issue #4 discovery and Issue #6 extraction checkpoints above. The broader integration and acceptance plan remains proposed. Update this document when contracts or ownership change; record rationale and affected requirements/tests.
+- Implementation evidence is recorded in the Issue #4 discovery, Issue #6 extraction and Issue #8 chunking checkpoints above. The broader integration and acceptance plan remains proposed. Update this document when contracts or ownership change; record rationale and affected requirements/tests.
