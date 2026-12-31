@@ -65,7 +65,7 @@ git clone https://github.com/SayTas/DP-1-Project_Aether.git
 cd DP-1-Project_Aether
 ```
 
-Issue #2 is available on `main` through PR #3 (`c068a28`). The Issue #4 scanner merged through PR #5 (`bddd9d9`). Issue #6 extraction verification is anchored to `5f2b895` on `feature/6-document-extraction`. Check branch and working-tree state before selecting the task branch.
+Issue #2 is available on `main` through PR #3 (`c068a28`). The Issue #4 scanner merged through PR #5 (`bddd9d9`). Issue #6 extraction merged through PR #7 (`5f38b1c`) and the developer confirmed closure. Issue #8 chunking verification is anchored to `66a9219` on `feature/8-document-chunking`. Check branch and working-tree state before selecting the task branch.
 
 ## 5. Set Up the Python Environment
 
@@ -190,6 +190,26 @@ uv run --locked pytest -v -rs tests/test_extraction_windows.py tests/test_scanne
 ```
 
 Ubuntu passed the offline lock check and reported 231 passed and 7 Windows-only skips. Native Windows passed locked sync with uv 0.14.0, reported 229 passed and 9 symbolic-link privilege skips, and passed all seven focused acceptance cases without elevation or Developer Mode. Each full run collected 238 tests with zero failures. See [journal.md](journal.md) for build, timings and skip details.
+
+### Structure-aware chunking verification — Issue #8
+
+The verification record is anchored to `66a9219d99a38c54b44227e313aa7adfd6c39455`. Issue #8 uses the existing lockfile and adds no dependencies. From a prepared clone at that revision, use the locked setup, offline lock check and regression commands below.
+
+```bash
+uv sync --locked
+uv lock --check --offline
+uv run --locked pytest -q -rs
+uv run --locked pytest -q -rs --import-mode=importlib
+uv run --locked pytest -q -rs tests/test_chunker.py tests/test_chunking_config.py tests/test_chunking_integration.py tests/test_chunking_models.py
+```
+
+On native Windows, run the platform-specific files together:
+
+```powershell
+uv run --locked pytest -q -rs tests/test_extraction_windows.py tests/test_scanner_windows.py
+```
+
+Both full modes passed 383 cases on Ubuntu and 381 on native Windows. The seven Ubuntu skips require native Windows. The nine Windows skips reflect existing symbolic-link privilege restrictions, including WinError 1314. The focused runs on Windows passed 152 chunking cases and seven platform-specific cases. See [journal.md](journal.md) for exact developer-observed timings and environment details.
 
 ## 11. Related Documentation
 

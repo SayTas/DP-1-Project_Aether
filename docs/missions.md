@@ -121,7 +121,7 @@ Automatic closure of Issue #2 and separate review approval details are not confi
 
 ## Mission — Native document text extraction and extractor registry
 
-**Status** — Implementation and cross-platform verification complete. Documentation is the current checkpoint.
+**Status** — Implementation and documentation merged into `main` through PR #7 at `5f38b1c552f33749fb03ac620de4195289a2323b`. Developer confirmed Issue #6 closed.
 
 **Owner** — Ayman (Member 1 — MOD-02 Search & Retrieval).
 
@@ -131,10 +131,27 @@ Automatic closure of Issue #2 and separate review approval details are not confi
 - [x] Validate source boundaries and freshness, centralize stream ownership, and report classified failures and PDF OCR candidate locations.
 - [x] Verify the implementation on Ubuntu and native Windows, including the focused Windows acceptance cases.
 - [x] Record implementation details, verification evidence and limitations in the documentation.
-- [ ] Open the pull request and obtain teammate review.
-- [ ] Merge into `main`.
-- [ ] Close Issue #6.
+- [x] Submit PR #7 and merge into `main`.
+- [x] Confirm Issue #6 closure with the developer.
 
 **Verification** — Each platform collected 238 tests with zero failures. Ubuntu reported 231 passed and 7 Windows-only skips. Native Windows reported 229 passed and 9 symbolic-link privilege skips, with all seven acceptance cases passing in a focused run. All 238 unique cases passed on at least one operating system. See [journal.md](journal.md) for the full record.
 
-**Upcoming retrieval work** — Consider chunking and a persistent source/index catalog, subject to planning and existing requirements.
+## Mission — Structure-aware document chunking
+
+**Status** — Implemented, committed, pushed and cross-platform verified. Documentation checkpoint prepared locally. Pull-request completion remains. Issue #8 is open and unmerged.
+
+**Owner** — Ayman (Member 1 — MOD-02 Search & Retrieval).
+
+**Issue** — [GitHub #8](https://github.com/SayTas/DP-1-Project_Aether/issues/8). **Branch** — `feature/8-document-chunking`. **Base** — `5f38b1c`. **Implementation** — `66a9219d99a38c54b44227e313aa7adfd6c39455` (pushed).
+
+- [x] Implement structural grouping, overlap-aware splitting, source spans and typed outcomes.
+- [x] Refactor the facade, grouping and splitting boundaries and complete both hardening batches and readiness review.
+- [x] Commit and push the implementation and verify matching local and remote hashes.
+- [x] Verify the implementation on Ubuntu and native Windows.
+- [x] Record implementation details, verification and limitations in the local documentation.
+- [ ] Complete the documentation checkpoint through the team Git workflow.
+- [ ] Complete the Issue #8 pull request, merge and issue closure.
+
+**Verification** — Both modes collected 390 cases per OS. Ubuntu reported 383 passed and 7 skipped in each mode. Native Windows reported 381 passed and 9 skipped in each mode. All 152 new cases passed on both systems. See [journal.md](journal.md) for the developer's exact evidence.
+
+**Upcoming retrieval work** — Proposed next milestone is a persistent source catalog and revision tracking, followed by SQLite FTS5 lexical indexing and incremental refresh.

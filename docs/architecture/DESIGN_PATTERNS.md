@@ -2,7 +2,7 @@
 
 > Revision 0.1 | Proposed for team review | SWE 4506 — Design Project I
 
-Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [MODULE_DESIGN.md](MODULE_DESIGN.md). Aether follows a modular monolith with hexagonal boundaries and a microkernel-style execution subsystem. This document selects patterns that solve concrete problems in that architecture; it does not require a separate class for every pattern. The diagrams and pattern participants are design sketches. The labeled Issue #4 and Issue #6 checkpoints record the implemented retrieval structure.
+Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [MODULE_DESIGN.md](MODULE_DESIGN.md). Aether follows a modular monolith with hexagonal boundaries and a microkernel-style execution subsystem. This document selects patterns that solve concrete problems in that architecture; it does not require a separate class for every pattern. The diagrams and pattern participants are design sketches. The labeled Issue #4, Issue #6 and Issue #8 checkpoints record the implemented retrieval structure.
 
 ## 1. Pattern selection
 
@@ -17,7 +17,8 @@ Companion to [ARCHITECTURE.md](ARCHITECTURE.md) and [MODULE_DESIGN.md](MODULE_DE
 | State machine / State | Lifecycle technique / GoF behavioral | Step and run transitions | Explicit state machine first |
 | Strategy | GoF behavioral | Retrieval, planning and equivalent routes | As alternatives are integrated |
 | Simple Factory / Factory Method | Creation idiom / GoF creational | Construct configured implementations | Simple factory first |
-| Facade | GoF structural | Uniform client use cases | As client interfaces are integrated |
+| Facade | GoF structural | Uniform entry point for a use case | Implemented for chunking in Issue #8 |
+| Iterator | GoF behavioral | Traverse chunk candidates and split spans in extraction order | Implemented with Python generators in Issue #8 |
 | Observer | GoF behavioral | Progress and status events | As progress reporting is integrated |
 | Composite, Builder, Template Method, Decorator, Proxy, Specification | Optional | More complex behavior where warranted | Conditional; not required by initial skeleton |
 
@@ -34,6 +35,14 @@ The original scanner was 206 lines before refactoring; the final scanner is 104 
 ### Implemented extraction patterns — Issue #6
 
 At `5f2b895`, the stream-based `Extractor` Protocol is the Strategy contract. Each strategy handles its parser and format conventions. `ExtractorRegistry` maps normalized suffixes to those strategies. `ExtractionService` coordinates validation, owns the binary handle, enforces the input budget and checks for stale sources before returning results. Default composition registers the built-ins explicitly and shares immutable limits across the service and strategies. This keeps format-specific changes local and gives each parser the same source lifecycle. See [module design](MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [decisions.md](../decisions.md).
+
+### Implemented chunking patterns — Issue #8
+
+At `66a9219`, `chunk_document` is a functional Facade and the internal candidate and span generators implement Iterator. Imports follow `chunker → grouping → splitting`, with `config.py` and `models.py` supplying foundational contracts. The facade maps extraction outcomes, admits candidates against resource limits, assigns zero-based ordinals and constructs typed results through explicit `ChunkingResult` arguments. Grouping owns structural compatibility, pending blocks and candidate construction. Splitting owns whitespace boundary selection, overlap and source spans.
+
+`ChunkCandidate` is a frozen, slotted dataclass with an immutable tuple of block references, a known length and an optional split span. Generators yield candidates in source order. The facade admits each candidate before joining or slicing its text, and stops at the first rejected candidate. The mutable pending list stays local to grouping.
+
+A single grouping and splitting policy needs only functions, generators and typed records. Strategy, Factory, Builder, inheritance hierarchies and stateful iterator objects were left out. Alternative policies would be future design work. See [module design](MODULE_DESIGN.md#implemented-chunking-checkpoint--issue-8) and [decisions.md](../decisions.md).
 
 ## 2. Command — uniform capability execution
 
@@ -383,7 +392,7 @@ The mappings are not exclusive. Architectural dependency boundaries apply across
 | Reuse and clients | Routine repository, facade, observer | Versioned replay, status and cancellation through common use cases |
 | Expansion | Additional patterns only where justified | Individual contract and acceptance evidence |
 
-Mandatory safeguards apply from the first executable slice. Tests should check behavior, not merely class names or pattern counts. Use unit tests for pure logic, contract tests for capability and adapter interfaces, integration tests for persistence and execution, and Windows acceptance tests for actual user outcomes. The Issue #4 scanner and Issue #6 extraction checkpoints have implementation and regression evidence in [journal.md](../journal.md). Broader pattern adoption and integration remain proposed.
+Mandatory safeguards apply from the first executable slice. Tests should check behavior, not merely class names or pattern counts. Use unit tests for pure logic, contract tests for capability and adapter interfaces, integration tests for persistence and execution, and Windows acceptance tests for actual user outcomes. The Issue #4 scanner, Issue #6 extraction and Issue #8 chunking checkpoints have implementation and regression evidence in [journal.md](../journal.md). Broader pattern adoption and integration remain proposed.
 
 ## 15. References and change control
 

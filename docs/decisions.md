@@ -54,7 +54,7 @@ Use a dated title and record **Decision**, **Alternatives considered**, **Why**,
 - **Alternatives considered** — A format switch in the coordinator, extractor-owned pathname opens, and separate limit configurations. These comparison points explain the implemented design.
 - **Why** — Separating Strategy, Registry and Service isolates parser changes from routing and source checks. One handle lets the service bracket parsing with pathname and handle checks, close the file on exit and discard results from a stale source. Shared inclusive budgets keep input and parser-specific limits configurable through one composition argument.
 - **Consequence** — Caller-established authorization remains a precondition and MOD-06 integration is deferred. Checks mitigate filesystem races. The limits are provisional engineering defaults. Parser process isolation remains deferred.
-- **Status / issue / commit** — Implemented and cross-platform verified for #6 at `5f2b895`. See [module design](architecture/MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [journal.md](journal.md).
+- **Status / issue / commit** — Implemented and cross-platform verified for #6 at `5f2b895`. PR #7 merged at `5f38b1c` and the developer confirmed Issue #6 closed. See [module design](architecture/MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [journal.md](journal.md).
 
 ## 2026-12-31 · Preserve extraction outcomes and parser diagnostics
 
@@ -62,4 +62,21 @@ Use a dated title and record **Decision**, **Alternatives considered**, **Why**,
 - **Alternatives considered** — Exposing parser exception names as the outcome contract, a single success flag, and applying the same failure scope to every PDF resource limit.
 - **Why** — Stable kinds let callers handle outcomes independently of parser exception classes. A strategy version identifies the behavior that was attempted, including a dispatched failure. OCR candidate locations preserve evidence for a later recognition stage. Page-scoped failures preserve independent page results, while crossing a document budget invalidates the accumulated output.
 - **Consequence** — OCR candidates indicate invoked image content on pages without usable native text. Recognition is a later step. Callers inspect `ocr_locations` even when the overall result is `failed`. Pre-dispatch results have no extractor version. See [module design](architecture/MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) for status precedence.
-- **Status / issue / commit** — Implemented and cross-platform verified for #6 at `5f2b895`.
+- **Status / issue / commit** — Implemented and cross-platform verified for #6 at `5f2b895`. PR #7 merged at `5f38b1c` and the developer confirmed Issue #6 closed.
+
+
+## 2027-01-01 · Separate chunking coordination, grouping and splitting
+
+- **Decision** — Use `chunk_document` as a functional Facade and Python generators as Iterator implementations. Keep dependencies flowing from `chunker` to `grouping` to `splitting`, with shared configuration and model contracts. Construct results explicitly as typed `ChunkingResult` values.
+- **Alternatives considered** — A combined routine or separate Strategy, Factory, Builder, inheritance and stateful iterator layers. These are checkpoint design comparisons.
+- **Why** — Outcome mapping and resource admission can evolve independently of structural grouping and whitespace boundary selection. Generators preserve extraction order and let admission stop at the first rejected candidate.
+- **Consequence** — Grouping owns pending blocks and yields frozen, slotted candidates with immutable block tuples and known lengths. Splitting yields overlapping source spans within oversized blocks. Effective configuration and source context remain explicit. Alternative policies are future design work. See [design patterns](architecture/DESIGN_PATTERNS.md#implemented-chunking-patterns--issue-8).
+- **Status / issue / commit** — Implemented and verified on Ubuntu and native Windows for #8 at `66a9219`, pushed and awaiting pull-request completion.
+
+## 2027-01-01 · Admit chunk candidates before materializing text
+
+- **Decision** — Enforce inclusive chunk count and cumulative Unicode code-point budgets before constructing chunk text. Account for inserted separators and repeated overlap. Prefer the count-limit diagnostic when both limits would reject a candidate.
+- **Alternatives considered** — A count-only guard, or calculating cumulative output after joining or slicing candidate text.
+- **Why** — A count-only guard cannot express a cumulative output limit. Known candidate lengths permit early rejection before allocating rejected text.
+- **Consequence** — Rejection returns `FAILED` / `RESOURCE_LIMIT` at the rejected candidate location, clears all chunks and preserves extraction context. `chunker-v1` versions grouping and splitting behavior, while the effective configuration records resource policy. The defaults are provisional engineering safeguards. A hard process-memory ceiling and product memory targets remain separate concerns. See [module design](architecture/MODULE_DESIGN.md#implemented-chunking-checkpoint--issue-8).
+- **Status / issue / commit** — Implemented and cross-platform verified for #8 at `66a9219`. See [journal.md](journal.md) for the test record.

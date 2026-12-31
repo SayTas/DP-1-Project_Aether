@@ -2,7 +2,7 @@
 
 **Status:** Proposed design for team review · **Revision:** 0.1 · **Course:** SWE 4506, Design Project I
 
-This document describes the target architecture and labels the implemented MOD-02 discovery and extraction checkpoints separately. The requirements baseline remains the authority for product obligations; the v1.5 AI Development Context supplies technical constraints. Core, pilot and future classifications do not determine release inclusion by themselves.
+This document describes the target architecture and labels the implemented MOD-02 discovery, extraction and chunking checkpoints separately. The requirements baseline remains the authority for product obligations; the v1.5 AI Development Context supplies technical constraints. Core, pilot and future classifications do not determine release inclusion by themselves.
 
 ## 1. Architectural decision
 
@@ -244,11 +244,13 @@ DP-1-Project_Aether/
 
 Python packages include `__init__.py` as appropriate. `bootstrap.py` is the composition root. Do not commit credentials, models, private indexes, user files, logs or local runtime data. Store local application data under an appropriate Windows user-specific directory such as `%LOCALAPPDATA%/Aether/`; use secure credential storage. User documents go to authorized destinations. Use synthetic fixtures in Git.
 
-### Implemented subset — MOD-02 discovery and extraction
+### Implemented subset — MOD-02 discovery, extraction and chunking
 
 The Python src-layout package is configured for editable installation through setuptools. Issue #4 introduced standard-library discovery coordination, internal metadata records and filesystem validation in `src/aether/modules/retrieval/`. The scanner implementation at `7a038c9` merged through PR #5 at `bddd9d9`. See [module design](MODULE_DESIGN.md#implemented-discovery-checkpoint--issue-4).
 
-Issue #6 at `5f2b895` adds native TXT, CSV, DOCX and PDF extraction under `retrieval/extraction/`. The extraction service validates discovered sources and dispatches one owned stream through a suffix registry to a format strategy. Its internal results carry text, locations, structured cells, status, errors and PDF OCR candidate locations. Caller authorization remains a precondition, and MOD-06 integration, OCR and downstream search work remain future work. Extraction is verified on Ubuntu and native Windows on the feature branch. See [module design](MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [journal.md](../journal.md).
+Issue #6 at `5f2b895` adds native TXT, CSV, DOCX and PDF extraction under `retrieval/extraction/`. The extraction service validates discovered sources and dispatches one owned stream through a suffix registry to a format strategy. Its internal results carry text, locations, structured cells, status, errors and PDF OCR candidate locations. Caller authorization remains a precondition. Extraction was verified on Ubuntu and native Windows, merged through PR #7 at `5f38b1c` and the developer confirmed Issue #6 closed. See [module design](MODULE_DESIGN.md#implemented-extraction-checkpoint--issue-6) and [journal.md](../journal.md).
+
+Issue #8 at `66a9219` adds structure-aware chunking under `retrieval/chunking/` on `feature/8-document-chunking`. Discovery and extraction supply the input to this pure transformation. Chunking retains source spans and extraction context for later indexing. The implementation is pushed and cross-platform verified, and Issue #8 remains open and unmerged. The proposed next step is a persistent source catalog with revision tracking, followed by SQLite FTS5 lexical indexing and incremental refresh. OCR execution, embeddings, ranking and MOD-06 integration remain planned. See [module design](MODULE_DESIGN.md#implemented-chunking-checkpoint--issue-8).
 
 ## 8. Technical mapping and data
 
