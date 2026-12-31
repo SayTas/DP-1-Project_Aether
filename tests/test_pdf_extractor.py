@@ -35,36 +35,6 @@ from aether.modules.retrieval.extraction.models import (
 )
 
 
-def make_image() -> StreamObject:
-    image = DecodedStreamObject()
-
-    image.update({
-        NameObject("/Type"): NameObject("/XObject"),
-        NameObject("/Subtype"): NameObject("/Image"),
-        NameObject("/Width"): NumberObject(2),
-        NameObject("/Height"): NumberObject(2),
-        NameObject("/ColorSpace"): NameObject("/DeviceGray"),
-        NameObject("/BitsPerComponent"): NumberObject(8),
-    })
-
-    image.set_data(b"\x00\xff\xff\x00")
-    return image
-
-
-def set_contents(page: PageObject, data: bytes) -> None:
-    stream = DecodedStreamObject()
-    stream.set_data(data)
-    page[NameObject("/Contents")] = stream
-
-
-def set_xobjects(owner: DictionaryObject, **objects) -> None:
-    owner[NameObject("/Resources")] = DictionaryObject({
-        NameObject("/XObject"): DictionaryObject({
-            NameObject("/" + name): obj for name, obj in objects.items()
-        }),
-    })
-
-
 def make_form(data: bytes) -> StreamObject:
     form = DecodedStreamObject()
     form.update({
@@ -74,14 +44,6 @@ def make_form(data: bytes) -> StreamObject:
     })
     form.set_data(data)
     return form
-
-
-def add_image_page(writer: PdfWriter) -> PageObject:
-    """Add a page containing an image but no native text."""
-    page = writer.add_blank_page(width=595, height=842)
-    set_xobjects(page, Im1=make_image())
-    set_contents(page, b"q 100 0 0 100 72 600 cm /Im1 Do Q")
-    return page
 
 
 def test_extracts_native_text(tmp_path: Path, discover_source, add_text_page):
@@ -147,7 +109,7 @@ def test_reports_blank_document(tmp_path: Path, discover_source):
     assert result.errors == ()
 
 
-def test_identifies_image_only_page(tmp_path: Path, discover_source):
+def test_identifies_image_only_page(tmp_path: Path, discover_source, add_image_page):
     path = tmp_path / "report.pdf"
 
     writer = PdfWriter()
@@ -166,7 +128,9 @@ def test_identifies_image_only_page(tmp_path: Path, discover_source):
     assert result.errors == ()
 
 
-def test_handles_mixed_document(tmp_path: Path, discover_source, add_text_page):
+def test_handles_mixed_document(
+    tmp_path: Path, discover_source, add_text_page, add_image_page
+):
     path = tmp_path / "report.pdf"
 
     writer = PdfWriter()
@@ -557,7 +521,7 @@ def test_malformed_pdf_contents_is_not_empty(tmp_path: Path, discover_source, re
 
 
 def test_pdf_contents_validation_preserves_stream_arrays_and_other_pages(
-    tmp_path: Path, discover_source, add_text_page
+    tmp_path: Path, discover_source, add_text_page, add_image_page
 ):
     path = tmp_path / "mixed_contents.pdf"
     writer = PdfWriter()
@@ -695,6 +659,7 @@ def test_pdf_output_budget_discards_previous_text_and_ocr_candidates(
     maximum: int,
     discover_source,
     add_text_page,
+    add_image_page,
 ):
     path = tmp_path / "report.pdf"
     writer = PdfWriter()
@@ -739,6 +704,9 @@ def test_ocr_candidates_follow_invoked_content(
     drawing: str,
     is_candidate: bool,
     discover_source,
+    make_image,
+    set_contents,
+    set_xobjects,
 ):
     path = tmp_path / "graphics.pdf"
     writer = PdfWriter()
@@ -800,6 +768,8 @@ def test_does_not_check_ocr_candidate_for_page_with_native_text(
     monkeypatch: pytest.MonkeyPatch,
     discover_source,
     add_text_page,
+    make_image,
+    set_contents,
 ):
     path = tmp_path / "mixed-page.pdf"
     writer = PdfWriter()
@@ -845,6 +815,10 @@ def test_ocr_traversal_reports_page_error_and_continues(
     message: str,
     discover_source,
     add_text_page,
+    add_image_page,
+    make_image,
+    set_contents,
+    set_xobjects,
 ):
     path = tmp_path / "malformed-graphics.pdf"
     writer = PdfWriter()
@@ -915,6 +889,8 @@ def test_pdf_status_precedence_and_retained_locations(
     status: ExtractionStatus,
     discover_source,
     add_text_page,
+    add_image_page,
+    set_contents,
 ):
     path = tmp_path / "status.pdf"
     writer = PdfWriter()
@@ -950,6 +926,7 @@ def test_stale_pdf_discards_candidates_and_keeps_dispatched_version(
     extract_with_service,
     discover_source,
     add_text_page,
+    add_image_page,
 ):
     path = tmp_path / "changing.pdf"
     writer = PdfWriter()
